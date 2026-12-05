@@ -17,3 +17,6 @@ Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e
 
 ## [1.2] - 2026-12-05
 - Repositorio tornado publico; README e CITATION.cff atualizados; link incluido na monografia. Prompts e lock inalterados.
+
+## [1.2.1] - 2026-12-05
+- Monografia (secao 4.5): documentados o registro imediato com fsync, a retomada, o tratamento de sem_resposta e truncada e a extracao em etapa separada. Scripts e prompts inalterados.
