@@ -11,3 +11,5 @@ Resumo: https://creativecommons.org/licenses/by/4.0/deed.pt-br
 
 O codigo-fonte dos scripts (pasta `scripts/`, notebook e configuracoes) segue a licenca MIT, descrita em `LICENSE`.
 O codigo gerado pelos LLMs (pasta `codigo_gerado/`) e dado do experimento, e nao software do autor; sua reutilizacao fora deste contexto fica por conta de quem o reutiliza.
+
+Excecao: os trechos literais do OWASP Secure Coding Practices Checklist reproduzidos em `prompts/` e na monografia permanecem sob a licenca de origem (OWASP, CC BY-SA), com a devida atribuicao.
