@@ -1,0 +1,907 @@
+\documentclass[a4paper, 12pt]{article}
+
+% ============================================================
+% Pacotes (modelo UNIRIO-BSI, com acréscimos para tabelas)
+% ============================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese, english]{babel}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{ragged2e}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{verbatim}
+\usepackage{times}
+\usepackage{titlesec}
+\usepackage[authoryear,round]{natbib}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[a4paper, left=3cm, right=2.5cm, top=3cm, bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.5}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black]{hyperref}
+
+% Onde procurar as figuras (funciona com o .tex na raiz ou dentro da pasta UniRio-TCC)
+\graphicspath{{./}{UniRio-TCC/}{../}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage}
+\renewcommand{\footrulewidth}{0pt}
+
+\renewcommand{\familydefault}{\rmdefault}
+\renewcommand{\normalsize}{\fontsize{12}{14}\selectfont}
+\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+
+\captionsetup[figure]{font=small, labelfont=bf}
+\captionsetup[table]{font=small, labelfont=bf}
+
+% ------------------------------------------------------------
+% Capa (macro do modelo UNIRIO, com 4 argumentos)
+% ------------------------------------------------------------
+\newcommand{\mypagetitle}[4]{
+    \begin{titlepage}
+        \centering
+        \vspace*{0.5cm}
+        \includegraphics[width=0.22\textwidth]{figures/logo.png}\\
+        \vspace{0.5cm}
+        \fontsize{13}{14}\selectfont
+        Universidade Federal do Estado do Rio de Janeiro\\
+        Centro de Ciências Exatas e Tecnológicas\\
+        Escola de Informática Aplicada\\
+        \vspace{2.8cm}
+        #1\\
+        \vspace{2.8cm}
+        \large #2\\
+        \vfill
+        #3\\
+        #4\\
+        \vspace{1cm}
+    \end{titlepage}
+}
+
+% ------------------------------------------------------------
+% Formatação das seções (modelo UNIRIO)
+% ------------------------------------------------------------
+\titleformat{\section}[block]{\normalfont\Large\raggedleft}{\thesection}{1em}{\normalfont\Large\raggedleft}[]
+\titleformat{\subsection}[hang]{\normalfont\large}{\thesubsection}{1em}{}[]
+\titleformat{\subsubsection}[hang]{\normalfont\normalsize}{\thesubsubsection}{1em}{}[]
+\titlespacing*{\section}{0pt}{0pt}{30pt}
+\titlespacing*{\subsection}{0pt}{20pt}{12pt}
+\titlespacing*{\subsubsection}{0pt}{12pt}{12pt}
+
+% ------------------------------------------------------------
+% Macros auxiliares
+% ------------------------------------------------------------
+% Opções de linha de comando (evita que "--" vire travessão)
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+% Lacunas a preencher pelo autor (aparecem em negrito no PDF)
+\newcommand{\pendente}[1]{\textbf{[PENDENTE: #1]}}
+% Espaçamento simples dentro de tabelas
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tabsetup}{\singlespacing\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}}
+
+\setlength{\emergencystretch}{2em}
+\renewcommand{\_}{\textunderscore\penalty100\hspace{0pt}}
+\newcommand{\hashprompts}{aa67df916fa88c13\allowbreak e4ba68a9d071eaa0\allowbreak a90dcc4efd5e4fa8\allowbreak 1982de45f5647fef\allowbreak }
+\begin{document}
+\selectlanguage{portuguese}
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ============================================================
+% CAPA
+% ============================================================
+\mypagetitle
+{\textbf{\Large ANÁLISE DE VULNERABILIDADES DE SEGURANÇA EM FUNCIONALIDADES WEB EM FLASK GERADAS POR LLMs}}
+{Matheus Phelipe Carvalho}
+{Rio de Janeiro, RJ -- Brasil}
+{Dezembro de 2026}
+
+\clearpage
+\thispagestyle{empty}
+
+% ============================================================
+% FOLHA DE ROSTO
+% ============================================================
+\begin{center}
+    \textbf{ANÁLISE DE VULNERABILIDADES DE SEGURANÇA EM FUNCIONALIDADES WEB EM FLASK GERADAS POR LLMs}\\
+    \vspace{1cm}
+    Matheus Phelipe Carvalho
+\end{center}
+\vspace{1cm}
+\begin{flushright}
+    \begin{minipage}[t]{0.55\textwidth}
+        \singlespacing
+        \justify
+        Projeto de Graduação apresentado à Escola de Informática Aplicada da Universidade Federal do Estado do Rio de Janeiro (UNIRIO) para obtenção do título de Bacharel em Sistemas de Informação.
+    \end{minipage}
+\end{flushright}
+\vspace{1cm}
+\noindent Aprovada por:
+\vspace{0.5cm}
+
+\begin{singlespace}
+\noindent Prof. Jobson Luiz Massolar -- Orientador -- UNIRIO\\[0.5cm]
+Prof. Bruno Pedraça -- Co-orientador -- UNIRIO\\[0.5cm]
+Membros da Banca -- a definir
+\end{singlespace}
+\vfill
+\begin{center}
+    Rio de Janeiro, RJ -- Brasil\\
+    Dezembro de 2026
+\end{center}
+
+% ============================================================
+% AGRADECIMENTOS (opcional; preencher ao final)
+% ============================================================
+% \clearpage
+% \section*{Agradecimentos}
+
+% ============================================================
+% RESUMO
+% ============================================================
+\clearpage
+\begin{abstract}
+\begin{justify}
+O uso de Grandes Modelos de Linguagem (\textit{Large Language Models} -- LLMs) para gerar código a partir de descrições em linguagem natural, prática conhecida como \textit{vibe coding}, levanta uma questão de segurança: quando o pedido é apenas funcional, o código gerado apresenta ocorrências detectáveis por ferramentas de análise estática, e isso muda quando a instrução traz orientação de segurança mais específica? Este trabalho investiga essa questão em funcionalidades web em Flask. Quinze funcionalidades, escolhidas a priori por suas superfícies de ataque típicas, foram solicitadas a dois LLMs (Claude Sonnet 5.5 e Gemini 4 Hydrogen, em seu esforço máximo de raciocínio) por chamadas diretas às APIs, em três níveis de instrução: Base (pedido funcional), Genérico (pedido funcional seguido de uma frase fixa pedindo código seguro) e Específico (pedido funcional seguido de três práticas do \textit{checklist} OWASP Secure Coding Practices, sem menção a CWEs), o que resulta em 90 amostras. Os prompts foram congelados e identificados por resumo criptográfico SHA-256 antes da execução, e cada chamada foi registrada em \textit{log}. O código gerado foi analisado pelas ferramentas SAST Bandit e Semgrep. A variável de resposta é a quantidade de ocorrências distintas por amostra, comparada entre níveis e entre modelos por testes não paramétricos pareados por funcionalidade (Friedman, Wilcoxon com correção de Holm e tamanho de efeito de Vargha e Delaney), com análise descritiva por CWE e por categoria do OWASP Top 10:2025. O trabalho documenta como severidade, confiança e correlação com o OWASP são definidas por cada ferramenta e disponibiliza os \textit{prompts}, os \textit{logs}, os dados e os \textit{scripts} em repositório de replicação.
+
+\vspace{0.5cm}
+\noindent\textbf{Palavras-chave:} Grandes Modelos de Linguagem; Segurança de Software; SAST; CWE; Flask; Vibe Coding; Engenharia de Prompt.
+\end{justify}
+\end{abstract}
+
+\clearpage
+\selectlanguage{english}
+\begin{abstract}
+\begin{justify}
+Using Large Language Models (LLMs) to generate code from natural language descriptions, known as vibe coding, raises a security question: when the request is merely functional, does the generated code contain occurrences detectable by static analysis tools, and does this change when the instruction carries more specific security guidance? This work investigates that question for Flask web features. Fifteen features, chosen a priori for their typical attack surfaces, were requested from two LLMs (Claude Sonnet 5.5 and Gemini 4 Hydrogen, at their maximum reasoning effort) through direct API calls, at three instruction levels: Base (functional request), Generic (functional request followed by a fixed sentence asking for secure code) and Specific (functional request followed by three practices from the OWASP Secure Coding Practices checklist, with no mention of CWEs), yielding 90 samples. The prompts were frozen and identified by SHA-256 hashes before execution, and every call was logged. The generated code was analyzed with the SAST tools Bandit and Semgrep. The response variable is the number of distinct occurrences per sample, compared across levels and across models with paired non-parametric tests by feature (Friedman, Wilcoxon with Holm correction, and the Vargha-Delaney effect size), with descriptive analysis by CWE and by OWASP Top 10:2025 category. The work documents how severity, confidence and OWASP correlation are defined by each tool, and releases the prompts, logs, data and scripts in a replication repository.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Large Language Models; Software Security; SAST; CWE; Flask; Vibe Coding; Prompt Engineering.
+\end{justify}
+\end{abstract}
+\selectlanguage{portuguese}
+
+% ============================================================
+% SUMÁRIO E LISTAS
+% ============================================================
+\clearpage
+\renewcommand{\contentsname}{Sumário}
+\tableofcontents
+
+\clearpage
+\listoffigures
+
+\clearpage
+\listoftables
+
+\clearpage
+\section*{Lista de Abreviaturas e Siglas}
+\begin{singlespace}
+\begin{description}
+    \item[ABNT] Associação Brasileira de Normas Técnicas
+    \item[API] \textit{Application Programming Interface}
+    \item[BSI] Bacharelado em Sistemas de Informação
+    \item[CSRF] \textit{Cross-Site Request Forgery}
+    \item[CSV] \textit{Comma-Separated Values}
+    \item[CVE] \textit{Common Vulnerabilities and Exposures}
+    \item[CVSS] \textit{Common Vulnerability Scoring System}
+    \item[CWE] \textit{Common Weakness Enumeration}
+    \item[DAST] \textit{Dynamic Application Security Testing}
+    \item[IA] Inteligência Artificial
+    \item[GQM] \textit{Goal Question Metric}
+    \item[JSON] \textit{JavaScript Object Notation}
+    \item[LLM] \textit{Large Language Model} -- Grande Modelo de Linguagem
+    \item[MITRE] Organização que mantém o CWE
+    \item[ORM] \textit{Object-Relational Mapping} -- Mapeamento Objeto-Relacional
+    \item[OWASP] \textit{Open Web Application Security Project}
+    \item[REST] \textit{Representational State Transfer}
+    \item[SCP] \textit{Secure Coding Practices}
+    \item[SAST] \textit{Static Application Security Testing}
+    \item[SQL] \textit{Structured Query Language}
+    \item[SSRF] \textit{Server-Side Request Forgery}
+    \item[SHA] \textit{Secure Hash Algorithm}
+    \item[TCC] Trabalho de Conclusão de Curso
+    \item[UNIRIO] Universidade Federal do Estado do Rio de Janeiro
+    \item[WSGI] \textit{Web Server Gateway Interface}
+    \item[XSS] \textit{Cross-Site Scripting}
+\end{description}
+\end{singlespace}
+
+% ============================================================
+% CORPO DO TEXTO
+% ============================================================
+\clearpage
+\begin{justify}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+% ============================================================
+% CAPÍTULO 1 -- INTRODUÇÃO
+% ============================================================
+\section{Introdução}
+
+A evolução dos Grandes Modelos de Linguagem (\textit{Large Language Models} -- LLMs) transformou o processo de desenvolvimento de software. Em poucos anos, ferramentas como ChatGPT, GitHub Copilot, Claude e Gemini passaram de curiosidades tecnológicas a componentes do fluxo de trabalho de desenvolvedores em todo o mundo \citep{dio2025,builderio2025,herambourg2025}. Segundo \citet{salles2025}, assistentes de programação baseados em LLMs são capazes de reduzir o tempo de revisão de código em até 40\% e aumentar a produtividade em tarefas específicas em até 55\%. Para \citet{karpathy2025}, esse contexto consolidou o \textit{vibe coding}: o desenvolvedor descreve em linguagem natural a funcionalidade desejada e aceita o código gerado sem necessariamente revisá-lo sob a perspectiva de segurança.
+
+Essa prática tem um risco conhecido: estudos recentes mostram que código gerado por LLMs pode conter vulnerabilidades classificadas pelo \textit{Common Weakness Enumeration} (CWE), como exposição de informações sensíveis, travessia de caminho, desserialização insegura, credenciais embutidas e injeção de SQL \citep{hirde2025,hamer2024,pearce2022}. O que esses estudos deixam em aberto, para o desenvolvedor que apenas descreve a funcionalidade, é se o código vem com ocorrências detectáveis quando a instrução é pouco específica e se isso muda à medida que a instrução ganha especificidade técnica.
+
+\subsection{Contextualização e Motivação}
+\label{subsec:motivacao}
+
+A adoção de LLMs no desenvolvimento de software cresce de forma acelerada desde 2022, com ferramentas como o GitHub Copilot integradas a ambientes de desenvolvimento. Nesse contexto emergiu o \textit{vibe coding} \citep{karpathy2025}. Embora a abordagem aumente a produtividade, especialmente para desenvolvedores iniciantes \citep{salles2025}, ela traz riscos de segurança. \citet{hirde2025} avaliaram 2.400 cenários de geração de código e reportaram, para tarefas de Web API em Python, prevalência de vulnerabilidades de 86,0\%, valor que os autores destacam como uma das duas combinações de maior risco do estudo.
+
+Um pedido típico de \textit{vibe coding} descreve o que a funcionalidade faz, e não como protegê-la. Chamamos esse tipo de pedido de nível Base (N0), e não de instrução ruim: é o pedido funcional comum. O interesse deste trabalho está em duas perguntas relacionadas. A primeira é se, diante do pedido Base, os LLMs geram código com ocorrências detectáveis por ferramentas de análise estática. A segunda é se isso muda quando o mesmo pedido recebe uma instrução de segurança genérica (``faça o código seguro'') ou uma instrução técnica específica (práticas de codificação segura aplicáveis à funcionalidade). Esta segunda pergunta importa porque, na prática, desenvolvedores podem tentar ambos os caminhos, e não é evidente que o mais específico seja o mais eficaz: em \citet{hirde2025}, a estratégia que nomeava CWEs a evitar (\textit{Security-Aware}) reduziu a prevalência de 29,0\% para 26,5\%, enquanto uma especificação estrutural sem menção a segurança (\textit{Standard}) a reduziu para 11,2\%.
+
+O Flask é um microframework web para Python que mantém um núcleo enxuto e, por padrão, não inclui camada de abstração de banco de dados nem validação de formulários \citep{flaskdesign}. Cabe ao desenvolvedor, ou ao modelo que gera o código em seu nome, implementar essas camadas, o que torna o Flask um contexto adequado para observar quais proteções os LLMs aplicam por iniciativa própria e quais passam a aplicar quando instruídos.
+
+Os trabalhos identificados nesta revisão não comparam, em código Flask gerado por LLMs nomeados e acessados por API, o efeito de níveis crescentes de especificidade da instrução de segurança sobre as ocorrências detectadas por ferramentas SAST, com os prompts, os \textit{logs} e os dados publicados para replicação. Essa é a lacuna que o presente trabalho se propõe a preencher.
+
+\subsection{Problema de Pesquisa e Questões de Pesquisa}
+
+O problema pode ser enunciado assim: \textit{quando um desenvolvedor pede funcionalidades web em Flask a um LLM, o código gerado apresenta ocorrências detectáveis por ferramentas SAST se a instrução é apenas funcional, e como essa quantidade muda quando a instrução inclui orientação de segurança genérica ou específica?}
+
+O problema tem relevância humana, pois aplicações vulneráveis expõem dados de usuários e organizações; teórica, pela lacuna descrita na Seção~\ref{subsec:motivacao}; contemporânea, pela difusão do \textit{vibe coding}; e operativa, por ser investigável com um procedimento reproduzível, baseado em análise estática automatizada e em geração controlada de código. São interessados desenvolvedores e equipes que usam LLMs, além de pesquisadores de segurança de software. O ambiente é específico: geração em uma única interação (\textit{single-turn}) por API, em Python com Flask, avaliada de forma estática.
+
+A partir do problema, são formuladas quatro questões de pesquisa:
+
+\begin{itemize}
+    \item \textbf{QP1:} Quais CWEs ocorrem com maior frequência no código gerado a partir do pedido Base (N0), em cada LLM?
+    \item \textbf{QP2:} A quantidade de ocorrências por amostra difere entre os dois LLMs em cada nível de instrução?
+    \item \textbf{QP3:} A quantidade de ocorrências por amostra muda com o nível de instrução de segurança (Base, Genérico e Específico)?
+    \item \textbf{QP4:} O efeito do nível de instrução difere entre os LLMs e entre as funcionalidades?
+\end{itemize}
+
+Para a QP2, a hipótese nula (H$_0$) é que, em cada nível, não há diferença na quantidade de ocorrências por funcionalidade entre os dois LLMs; para a QP3, que, em cada LLM, a quantidade de ocorrências por funcionalidade é a mesma nos três níveis. As hipóteses alternativas afirmam a existência de diferença. As QP1 e QP4 são descritivas e não envolvem hipótese formal. A persistência de ocorrências no nível Específico também é um resultado e será reportada como tal.
+
+\subsection{Objetivos}
+\label{subsec:objetivos}
+
+O objetivo geral é verificar se LLMs geram código Flask com ocorrências detectáveis por ferramentas SAST quando a instrução é pouco específica, e se a quantidade e o perfil dessas ocorrências mudam à medida que a instrução ganha especificidade de segurança.
+
+Os objetivos específicos são:
+
+\begin{enumerate}
+    \item Definir 15 funcionalidades web em Flask, escolhidas a priori por suas superfícies de ataque típicas, e descrevê-las em três níveis de instrução (Base, Genérico e Específico), com justificativa e fonte para cada prompt, totalizando 45 prompts;
+    \item Congelar os prompts antes da execução, com resumo criptográfico, de modo a garantir integridade e rastreabilidade;
+    \item Gerar o código por chamadas diretas às APIs do Claude Sonnet 5.5 e do Gemini 4 Hydrogen, produzindo 90 amostras, com registro integral de cada chamada;
+    \item Analisar o código com as ferramentas Bandit e Semgrep, consolidando as ocorrências em dados com dicionário documentado, com CWE e categoria do OWASP Top 10:2025;
+    \item Comparar as ocorrências entre níveis e entre LLMs por testes não paramétricos pareados, e descrever sua distribuição por CWE e por funcionalidade;
+    \item Publicar prompts, \textit{logs}, dados e \textit{scripts} em repositório de replicação.
+\end{enumerate}
+
+\subsection{Delimitação do Escopo}
+
+O trabalho se restringe a: (i) código Python com Flask; (ii) dois LLMs, Claude Sonnet 5.5 e Gemini 4 Hydrogen, em esforço máximo, por chamadas diretas às APIs, sem agentes; (iii) prompts em inglês, em três níveis de instrução; (iv) uma única execução por combinação de funcionalidade, nível e LLM; (v) análise estritamente estática, sem executar o código gerado; e (vi) as ferramentas Bandit e Semgrep. Ficam fora do escopo falhas de lógica de autenticação e de autorização, que as ferramentas não detectam de forma geral, testes dinâmicos, e outras linguagens, \textit{frameworks} ou fluxos agênticos. As ocorrências reportadas pelas ferramentas são \textit{ocorrências detectadas}; o termo vulnerabilidade é reservado ao que for confirmado na verificação manual.
+
+\subsection{Organização do Texto}
+\label{subsec:organizacao}
+
+\begin{description}
+    \item[Capítulo 2:] fundamentação teórica (LLMs e \textit{vibe coding}, CWE e OWASP, práticas de codificação segura, SAST, Bandit e Semgrep, Flask);
+    \item[Capítulo 3:] trabalhos relacionados e lacuna;
+    \item[Capítulo 4:] metodologia: corpus de prompts e sua integridade, modelos, geração, \textit{pipeline} SAST, dados, tratamento de severidade, confiança e OWASP, análise estatística, arquitetura e ameaças à validade;
+    \item[Capítulo 5:] resultados;
+    \item[Capítulo 6:] discussão;
+    \item[Capítulo 7:] conclusão e trabalhos futuros;
+    \item[Apêndices:] prompts com fontes, dicionário de dados, mapeamento CWE--OWASP e demais materiais.
+\end{description}
+
+\clearpage
+\section{Fundamentação Teórica}
+
+Este capítulo apresenta os conceitos necessários para a compreensão do trabalho: os LLMs aplicados à geração de código e o \textit{vibe coding}; as taxonomias CWE e OWASP; as práticas de codificação segura da OWASP, que fundamentam o nível Específico de instrução; a análise estática de segurança e as ferramentas Bandit e Semgrep, com atenção ao significado dos campos de severidade e confiança que cada uma produz; e o \textit{framework} Flask.
+
+\subsection{LLMs e Geração de Código}
+
+Segundo \citet{salles2025}, a arquitetura \textit{Transformer}, proposta em 2017, deu origem aos modelos de linguagem atuais, e modelos especializados em código tendem a superar modelos generalistas nessa tarefa. Há duas formas principais de interação com esses modelos para gerar código. Na primeira, o desenvolvedor realiza chamadas diretas a uma API, em que cada requisição é independente (\textit{single-turn}) e o resultado depende apenas do prompt enviado. Na segunda, o modelo é incorporado a assistentes integrados a ambientes de desenvolvimento, que operam de forma agêntica, com acesso ao sistema de arquivos e refinamento iterativo, como o agente avaliado por \citet{hirde2025}. Este trabalho adota a primeira forma, que permite atribuir cada resultado a um modelo identificado e repetir a chamada nas mesmas condições.
+
+O termo \textit{vibe coding} foi popularizado por \citet{karpathy2025} para descrever a prática de gerar código a partir de descrições em linguagem natural e aceitá-lo sem revisão técnica detalhada. \citet{salles2025} aponta que os ganhos de produtividade podem vir acompanhados de mais defeitos e maior débito técnico no código gerado por IA. No presente estudo, o \textit{vibe coding} é representado experimentalmente pelo nível Base de instrução, composto por prompts que descrevem somente a funcionalidade desejada, sem qualquer instrução de segurança (Seção~\ref{subsec:niveis}).
+
+\subsection{Taxonomias de Fraquezas: CWE e OWASP}
+
+\subsubsection{Common Weakness Enumeration (CWE)}
+
+O \textit{Common Weakness Enumeration} (CWE) é uma lista de fraquezas de software e hardware desenvolvida pela comunidade e mantida pela \citet{mitrecwe}. Cada fraqueza possui um identificador numérico (por exemplo, CWE-89) e um nível de abstração. O próprio CWE desencoraja o uso de entradas muito abstratas para mapear vulnerabilidades reais: o CWE-284 (\textit{Improper Access Control}), por exemplo, é classificado como \textit{Pillar} e traz a indicação de que seu uso para esse fim é desencorajado \citep{mitrecwe284}.
+
+\subsubsection{CWE Top 25}
+
+A lista \textit{CWE Top 25 Most Dangerous Software Weaknesses} ordena as fraquezas mais perigosas a partir de dados reais de vulnerabilidades. A edição de 2025 foi calculada com 39.080 registros CVE publicados entre 1.º de junho de 2024 e 1.º de junho de 2025 \citep{mitretop25method}. A pontuação de cada fraqueza combina a frequência com que ela é a causa raiz dos registros e a severidade média desses registros, medida pelo \textit{Common Vulnerability Scoring System} (CVSS), ambas normalizadas:
+
+\begin{equation}
+    \text{Pontuação}(\text{CWE}_X) = Fr(\text{CWE}_X) \times Sv(\text{CWE}_X) \times 100
+    \label{eq:top25}
+\end{equation}
+
+\noindent em que $Fr$ é a frequência normalizada e $Sv$ é a severidade média normalizada \citep{mitretop25method}. A lista de 2025, atualizada em 15 de dezembro de 2025, é liderada por CWE-79 (\textit{cross-site scripting}, 60,38), CWE-89 (injeção de SQL, 28,72) e CWE-352 (\textit{cross-site request forgery}, 13,64) \citep{mitretop25}. Por medir frequência e severidade em registros reais, o Top 25 é adotado neste trabalho como critério de relevância para a escolha das funcionalidades (Seção~\ref{subsec:criterios}).
+
+\subsubsection{OWASP Top 10}
+
+O OWASP Top 10 é um documento de conscientização para desenvolvedores e para a segurança de aplicações web, que representa um amplo consenso sobre os riscos mais críticos \citep{owaspintro}. A edição de 2025 organiza dez categorias, apresentadas na Tabela~\ref{tab:owasp2025} \citep{owasptop10}. Cada categoria agrupa diversas CWEs: a categoria \textit{Injection}, por exemplo, abrange desde \textit{cross-site scripting} até injeção de SQL \citep{owaspintro}.
+
+\begin{table}[htbp]
+\centering
+\caption{Categorias do OWASP Top 10:2025.}
+\label{tab:owasp2025}
+{\tabsetup
+\begin{tabular}{@{}l L{6.4cm} L{6.4cm}@{}}
+\toprule
+\textbf{Cód.} & \textbf{Categoria (nome oficial)} & \textbf{Tradução livre} \\
+\midrule
+A01 & Broken Access Control & Quebra de controle de acesso \\
+A02 & Security Misconfiguration & Configuração incorreta de segurança \\
+A03 & Software Supply Chain Failures & Falhas na cadeia de suprimentos de software \\
+A04 & Cryptographic Failures & Falhas criptográficas \\
+A05 & Injection & Injeção \\
+A06 & Insecure Design & Projeto inseguro \\
+A07 & Authentication Failures & Falhas de autenticação \\
+A08 & Software or Data Integrity Failures & Falhas de integridade de software ou de dados \\
+A09 & Logging \& Alerting Failures & Falhas de registro e alerta \\
+A10 & Mishandling of Exceptional Conditions & Tratamento inadequado de condições excepcionais \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: OWASP \citep{owasptop10}. Tradução do autor.}
+\end{table}
+
+CWE e OWASP têm naturezas distintas: o CWE identifica fraquezas específicas, enquanto o OWASP Top 10 agrupa riscos em categorias mais amplas. Por esse motivo, neste trabalho o CWE é a taxonomia principal da análise. A categoria do OWASP Top 10:2025 é derivada da CWE por meio da tabela oficial de CWEs mapeadas em cada categoria \citep{owasptop10cat}, e é usada de forma descritiva (Seção~\ref{subsec:tratamento}).
+
+\subsection{Práticas de Codificação Segura da OWASP}
+\label{subsec:scp}
+
+O \textit{OWASP Secure Coding Practices Checklist} \citep{owaspscp}, derivado do \textit{Secure Coding Practices -- Quick Reference Guide} \citep{owaspscpguide}, é uma lista de requisitos de codificação segura organizada em seções, como validação de entrada (\textit{Input Validation}), codificação de saída (\textit{Output Encoding}), autenticação e gestão de senhas, gestão de sessão, controle de acesso, práticas criptográficas, tratamento de erros e registro, segurança de comunicação, configuração do sistema, segurança de banco de dados, gestão de arquivos e práticas gerais de codificação. O material descreve o que deve ser feito, e não como fazê-lo, é independente de tecnologia e se concentra em requisitos de codificação segura, e não em vulnerabilidades e \textit{exploits} \citep{owaspscpslides}. O guia é distribuído sob a licença CC BY-SA 3.0 \citep{owaspscpguide}.
+
+Essas características o tornam adequado como fonte do nível Específico de instrução deste trabalho: seus itens são instruções técnicas dirigidas a quem escreve o código, formuladas sem referência a CWEs, e podem, portanto, ser incorporados a um prompt sem amarrar a instrução às categorias de fraqueza que as ferramentas SAST sabem detectar (Seção~\ref{subsec:niveis}).
+
+\subsection{Análise Estática de Segurança de Aplicação (SAST)}
+
+A análise estática de código consiste em executar ferramentas que procuram destacar possíveis vulnerabilidades no código-fonte sem executá-lo, por meio de técnicas como a análise de fluxo de dados e a análise de contaminação (\textit{taint analysis}) \citep{owaspsast}. Essa abordagem escala bem e pode ser repetida a cada versão do código, mas está sujeita a falsos positivos, quando a ferramenta reporta uma possível vulnerabilidade que na realidade não existe, e a falsos negativos, quando uma vulnerabilidade existe e não é reportada \citep{owaspsast}. Essas duas limitações orientam o desenho da verificação manual descrita na Seção~\ref{subsec:validade}.
+
+\subsubsection{Bandit}
+
+O Bandit é uma ferramenta de análise estática voltada a problemas comuns de segurança em código Python, mantida pela PyCQA \citep{bandit}. Ele processa cada arquivo, constrói a árvore sintática abstrata e executa testes (\textit{plugins}) sobre seus nós. Cada teste possui um identificador (por exemplo, B105, que aponta senhas embutidas no código, e B201, que aponta o modo de depuração do Flask). Na versão 1.9.4, utilizada neste trabalho, a saída em JSON de cada ocorrência contém, entre outros, os campos \texttt{issue\_\allowbreak severity}, \texttt{issue\_\allowbreak confidence}, \texttt{issue\_cwe}, \texttt{issue\_\allowbreak text}, \texttt{line\_\allowbreak number} e \texttt{test\_id}; não há campo de correlação com o OWASP.
+
+\subsubsection{Semgrep}
+
+O Semgrep é uma ferramenta de análise estática baseada em regras escritas em YAML. As regras públicas ficam no Semgrep Registry, mantido no repositório \texttt{semgrep-rules} \citep{semgreprules}. Cada regra declara uma categoria de metadados (\texttt{best-practice}, \texttt{correctness}, \texttt{maintainability}, \texttt{performance}, \texttt{portability} ou \texttt{security}). Regras da categoria \texttt{security} são obrigadas a declarar, entre outros campos, \texttt{cwe}, \texttt{owasp}, \texttt{confidence}, \texttt{likelihood} e \texttt{impact} \citep{semgrepcontrib}. Regras de outras categorias não têm essa exigência e descrevem problemas de qualidade que não são, necessariamente, vulnerabilidades.
+
+\subsubsection{Severidade e Confiança em cada Ferramenta}
+\label{subsec:sevconf}
+
+As duas ferramentas reportam severidade e confiança, mas os campos não têm origem nem sentido idênticos. A Tabela~\ref{tab:sevconf} resume o que a documentação oficial e o código-fonte das ferramentas permitem afirmar.
+
+\begin{table}[htbp]
+\centering
+\caption{Severidade, confiança e correlações nas duas ferramentas.}
+\label{tab:sevconf}
+{\tabsetup
+\begin{tabular}{@{}L{2.4cm} L{6.0cm} L{6.0cm}@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Bandit} & \textbf{Semgrep} \\
+\midrule
+Escala de severidade & LOW, MEDIUM, HIGH. & CRITICAL, HIGH, MEDIUM, LOW; ERROR, WARNING e INFO são valores antigos de HIGH, MEDIUM e LOW \citep{semgrepsev,semgrepcontrib}. \\
+\addlinespace
+Quem define a severidade & Fixada no código de cada teste; por exemplo, B608 é MEDIUM e B105 é LOW (verificado no código da versão 1.9.4). & O autor da regra; para regras de segurança do Registry, a boa prática é avaliar a combinação de \textit{likelihood} e \textit{impact} \citep{semgrepsev}. \\
+\addlinespace
+Significado da severidade & A documentação consultada a usa como nível ordinal de filtro, sem defini-la formalmente. & Indica quão críticos são os problemas que a regra detecta \citep{semgrepsev}. \\
+\addlinespace
+Escala de confiança & LOW, MEDIUM, HIGH. & LOW, MEDIUM, HIGH \citep{semgrepcontrib}. \\
+\addlinespace
+Quem define a confiança & O teste, por ocorrência ou de forma fixa. No B608 ela varia conforme o contexto da cadeia de texto \citep{bandit608}; no B105 é fixa (MEDIUM). & O autor da regra, manualmente; descreve a regra, e não a vulnerabilidade que ela captura \citep{semgrepsev}. \\
+\addlinespace
+Significado da confiança & Certeza do teste de que a ocorrência é um problema real \citep{bandit608}. & Confiança da regra em detectar verdadeiros positivos \citep{semgrepcontrib}. \\
+\addlinespace
+CWE & Campo \texttt{issue\_cwe}. & Campo \texttt{metadata.\allowbreak cwe}; obrigatório em regras de segurança \citep{semgrepcontrib}. \\
+\addlinespace
+OWASP & Não fornece. & Campo \texttt{metadata.\allowbreak owasp}; obrigatório em regras de segurança \citep{semgrepcontrib}. \\
+\addlinespace
+Identificador da regra & \texttt{test\_id} (B\textit{nnn}). & \texttt{check\_id}. \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fontes: documentação oficial do Bandit \citep{bandit,bandit608} e do Semgrep \citep{semgrepsev,semgrepcontrib}; código-fonte do Bandit 1.9.4 e saídas das ferramentas, observados pelo autor.}
+\end{table}
+
+Há, portanto, duas diferenças que afetam a comparação. A primeira é de processo: no Bandit, severidade e confiança são decididas dentro do código de cada teste, mantido de forma centralizada; no Semgrep, são decididas pelo autor de cada regra do repositório comunitário. A segunda é de nível: a confiança do Bandit pode variar por ocorrência dentro de um mesmo teste, ao passo que a do Semgrep é uma propriedade fixa da regra. As escalas têm nomes semelhantes (LOW, MEDIUM, HIGH), mas as equivalências são nominais, e não metodológicas. A Seção~\ref{subsec:tratamento} define como essas diferenças serão tratadas.
+
+\subsection{Segurança em Aplicações Flask}
+
+O Flask é um microframework para Python cujo núcleo é mantido simples e extensível. A documentação oficial informa que o Flask não toma muitas decisões pelo desenvolvedor, como qual banco de dados usar, e que, por padrão, não inclui camada de abstração de banco de dados nem validação de formulários, funções oferecidas por extensões \citep{flaskdesign}. O próprio Flask se apoia no Werkzeug para implementar uma aplicação \textit{Web Server Gateway Interface} (WSGI) e no Jinja para o tratamento de \textit{templates} \citep{flaskdesign}.
+
+Em consequência, o código de uma funcionalidade Flask costuma ser escrito diretamente com as bibliotecas do ecossistema Python, e as decisões de segurança (como construir consultas SQL, tratar nomes de arquivos ou configurar o modo de depuração) ficam a cargo de quem escreve o código. Quando essa pessoa é um LLM atendendo a um prompt sem instrução de segurança, o resultado reflete as escolhas \textit{default} do modelo, que é exatamente o objeto de estudo deste trabalho.
+
+\subsection{Considerações Finais do Capítulo}
+
+Este capítulo apresentou os conceitos que sustentam o trabalho. Destacou-se que o CWE é a taxonomia comum às duas ferramentas, que o OWASP só é fornecido pelo Semgrep (e aqui é derivado da CWE pela tabela oficial) e que severidade e confiança têm origens e escalas diferentes em cada ferramenta, o que exige o tratamento explícito definido na Seção~\ref{subsec:tratamento}. O checklist OWASP SCP foi apresentado como fonte do nível Específico de instrução. O capítulo seguinte discute os trabalhos relacionados.
+% ============================================================
+% CAPÍTULO 3 -- TRABALHOS RELACIONADOS
+% ============================================================
+
+\clearpage
+\section{Trabalhos Relacionados}
+
+A investigação de vulnerabilidades em código gerado por inteligência artificial tem atraído crescente atenção da comunidade científica. Este capítulo apresenta os principais trabalhos relacionados, organizados segundo sua contribuição para o presente estudo.
+
+\subsection{Reparação Autônoma de Vulnerabilidades com LLMs}
+
+\citet{pearce2023} investigaram a capacidade de LLMs -- Codex, Jurassic-1 e Polycoder -- em mitigar vulnerabilidades de segurança em código-fonte de forma autônoma, sem intervenção do usuário. Utilizando a ferramenta CodeQL para identificação de falhas e prompts manuais detalhados para orientar o reparo, os autores avaliaram as categorias CWE-89 (\textit{SQL Injection}) e estouro de \textit{buffer}. Os resultados revelaram eficácia limitada e heterogênea: a injeção de SQL obteve taxa de correção de 29,6\%, enquanto o estouro de \textit{buffer} alcançou apenas 2,2\%. Os autores concluíram que detalhes técnicos adicionais no prompt auxiliam em programas curtos, mas o desempenho degrada significativamente em contextos complexos. Este trabalho se relaciona diretamente com a presente pesquisa ao evidenciar o comportamento heterogêneo de LLMs frente a CWEs específicas, e que detalhes técnicos adicionais no prompt tendem a ajudar, o que motiva a comparação de níveis de instrução aqui proposta.
+
+\subsection{Comparação de Vulnerabilidades em Código ChatGPT e StackOverflow}
+
+\citet{hamer2024} conduziram um estudo experimental comparativo entre a segurança do código Java gerado pelo ChatGPT e as soluções disponíveis no StackOverflow para questões relacionadas ao ranking CWE. O trabalho identificou 248 vulnerabilidades no código do ChatGPT, contra 302 nas respostas do StackOverflow, o que os autores descrevem como 20\% menos. Os autores recomendam o uso complementar de ferramentas de análise estática e a familiarização com OWASP e CWE como estratégias de mitigação. Este trabalho é diretamente relevante por analisar vulnerabilidades em código gerado por LLM, embora utilize Java como linguagem-alvo. A presente pesquisa expande esse recorte ao focar em Python com Flask -- linguagem e \textit{framework} com características de segurança distintas -- e ao comparar dois modelos específicos em três níveis de especificidade da instrução de segurança.
+
+\subsection{Avaliação Comparativa de LLMs na Detecção de Fraquezas}
+
+\citet{sobrinho2024} avaliou empiricamente a eficácia de GPT-3.5, Gemini 1.0, Claude 3 e Mistral Large na detecção de fraquezas em código-fonte, utilizando 56 exemplos de falhas em C, C++, Java e Python, baseados nas 15 principais categorias CWE do período 2019--2023. Os resultados indicam que os modelos detectaram, em média, 75\% das fraquezas, com o Claude 3 apresentando desempenho superior (45 de 56 detecções). O estudo também analisou a qualidade pedagógica das respostas dos modelos, destacando a capacidade do Claude de fornecer explicações detalhadas sobre causa, impacto e correção das vulnerabilidades. Este trabalho é relevante por comparar modelos próximos aos utilizados na presente pesquisa -- incluindo Claude.
+
+\subsection{IA Generativa na Transformação do Desenvolvimento de Software}
+
+\citet{salles2025} apresentou uma revisão bibliográfica abrangente sobre o impacto da IA generativa no ciclo de vida do software, cobrindo a transição da arquitetura \textit{Transformer} para os modelos atuais. O trabalho evidencia que, embora assistentes de programação aumentem a produtividade, código gerado por IA tende a conter mais \textit{bugs} e débitos técnicos, exigindo refatorações mais frequentes. O autor categoriza os desafios em cinco eixos -- propriedade intelectual, viés algorítmico, dependência tecnológica, segurança/privacidade e impactos no mercado de trabalho -- e defende a criação de \textit{frameworks} regulatórios para nortear a inovação. Este trabalho contextualiza a relevância do problema investigado nesta pesquisa, fornecendo base teórica para a discussão sobre o equilíbrio entre produtividade e segurança.
+
+\subsection{IA Generativa como Tutor Supervisor no Desenvolvimento Web}
+
+\citet{herculano2025} descreveram o desenvolvimento de um CRM esportivo utilizando GPT-3.5 e Claude 1 como tutores supervisores de codificação. O estudo demonstrou que o uso da IA como tutor elevou a qualidade do produto final, com os modelos identificando erros de sintaxe e vulnerabilidades não detectadas pelos desenvolvedores humanos. Contudo, a abordagem de segurança adotada foi superficial, limitando-se à menção de autenticação por \textit{login} e senha sem detalhamento das vulnerabilidades corrigidas. Este trabalho é particularmente relevante por utilizar Flask com LLMs em um contexto de desenvolvimento real; ao tratar segurança de forma imprecisa, reforça a lacuna que a presente pesquisa se propõe a investigar.
+
+\subsection{Benchmarking de Vulnerabilidades em Código Gerado por LLMs}
+
+\citet{hirde2025} conduziram uma avaliação abrangente de prevalência de vulnerabilidades em fluxos de geração de código agêntico, introduzindo o LLMVulnBench -- um \textit{dataset} estruturado com 200 tarefas de segurança distribuídas em quatro domínios e quatro linguagens de programação, sistematicamente variadas em quatro estratégias de prompt, totalizando 2.400 cenários únicos. Para código Python, os autores empregaram o Bandit; o Semgrep foi usado para TypeScript e Java e o Cppcheck para C++, com normalização das severidades pelo CVSS v3.1. Os autores identificaram 1.115 ocorrências deduplicadas em 32 categorias CWE. Os resultados indicam que tarefas de Web API em Python, que incluem aplicações Flask, apresentam prevalência de 86,0\% de vulnerabilidades, uma das duas combinações de maior risco do estudo. Os autores compararam quatro estratégias de prompt: \textit{Naive} (apenas a descrição da tarefa), \textit{Standard} (acrescenta especificações de \textit{framework} e de entrada e saída, sem menção a segurança), \textit{Security-Aware} (nomeia CWEs a evitar e padrões de conformidade) e \textit{Domain Persona} (apresenta o modelo como especialista do domínio). A prevalência foi de 29,0\% (\textit{Naive}), 27,7\% (\textit{Domain Persona}), 26,5\% (\textit{Security-Aware}) e 11,2\% (\textit{Standard}), o que levou os autores a concluir que a especificidade técnica ajudou mais que os avisos explícitos de segurança.
+
+Este trabalho constitui a referência mais próxima do presente estudo e valida empiricamente a relevância do recorte proposto. A comparação com o nível Específico aqui adotado é análoga, e não idêntica: a estratégia \textit{Security-Aware} nomeia CWEs, enquanto o nível Específico traz práticas de codificação segura do checklist OWASP SCP, sem CWEs (Seção~\ref{subsec:niveis}). Contudo, os próprios autores reconhecem duas limitações centrais: (1) o uso do agente Cursor Auto, cujo modelo base é selecionado de forma opaca, impedindo a atribuição de resultados a modelos específicos; e (2) a adoção de \textit{pass@1} -- uma única execução por prompt --, que limita a distinção entre padrões persistentes e variância estocástica. A presente pesquisa trata a primeira limitação ao realizar chamadas diretas às APIs de modelos nomeados (Claude Sonnet 5.5 e Gemini 4 Hydrogen), o que permite a atribuição inequívoca dos resultados, e aplica Bandit e Semgrep em conjunto sobre o código Python. Quanto à segunda, o trabalho também se baseia em uma única execução por célula e declara essa limitação (Seção~\ref{subsec:validade}); \citet{arcuri2014} recomendam repetir execuções de algoritmos aleatorizados, e o desenho adotado se afasta dessa recomendação porque o nível de instrução, e não a repetição, é o tratamento estudado, e porque custo e tempo limitam o número de chamadas.
+
+\subsection{Estudos que Fundamentam a Escolha das Funcionalidades}
+\label{subsec:trcriterio}
+
+Dois estudos anteriores adotaram o CWE Top 25 como base para a construção de cenários de avaliação. \citet{pearce2022} avaliaram o GitHub Copilot com cenários relevantes para fraquezas de alto risco do Top 25 da MITRE, considerando apenas as CWEs aplicáveis a cada linguagem; a partir de 89 cenários, geraram 1.689 programas e verificaram que cerca de 40\% eram vulneráveis. \citet{tony2023} propuseram o LLMSecEval, um conjunto de 150 prompts em linguagem natural para avaliação de segurança, abrangendo 18 CWEs do Top 25. Esses trabalhos estabelecem o precedente de usar o Top 25 como fundamento para escolher o que pedir aos modelos. O presente trabalho usa o Top 25 de 2025 e o estudo de \citet{hirde2025} como motivação para a escolha das funcionalidades, mas não como alvo: o CWE de cada funcionalidade não é informado ao modelo nem determina o conteúdo dos prompts (Seção~\ref{subsec:criterios}).
+
+\subsection{Síntese e Lacuna Identificada}
+
+A Tabela~\ref{tab:comparativo} sintetiza os trabalhos que avaliam diretamente a segurança de código ou a capacidade de LLMs frente a fraquezas.
+
+\begin{table}[htbp]
+\centering
+\caption{Síntese comparativa dos trabalhos relacionados.}
+\label{tab:comparativo}
+{\tabsetup
+\begin{tabular}{@{}L{2.6cm} L{4.4cm} L{2.7cm} L{4.4cm}@{}}
+\toprule
+\textbf{Trabalho} & \textbf{Objeto avaliado} & \textbf{Análise} & \textbf{Diferença deste trabalho} \\
+\midrule
+\citet{pearce2022} & GitHub Copilot; cenários do CWE Top 25 (2021) & CodeQL e inspeção manual & Dois LLMs nomeados, por API; níveis de instrução \\
+\addlinespace
+\citet{pearce2023} & Reparação por Codex, Jurassic-1 e Polycoder & CodeQL & Foco na geração, e não na reparação \\
+\addlinespace
+\citet{hamer2024} & ChatGPT e StackOverflow, em Java & CodeQL & Python/Flask; dois LLMs; níveis de instrução \\
+\addlinespace
+\citet{sobrinho2024} & Detecção de fraquezas por quatro LLMs & LLM como detector & LLMs como geradores; análise por SAST \\
+\addlinespace
+\citet{hirde2025} & Agente Cursor; quatro linguagens; quatro estratégias de prompt & Bandit (Python), Semgrep, Cppcheck & Modelos nomeados por API; Bandit e Semgrep em Python; níveis de instrução específicos e sem CWE \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+A análise dos trabalhos relacionados evidencia que, embora existam estudos sobre reparação de vulnerabilidades por LLMs \citep{pearce2023}, comparação com código humano \citep{hamer2024}, detecção de fraquezas por LLMs \citep{sobrinho2024}, \textit{benchmarking} de larga escala com variação de estratégias de prompt \citep{hirde2025} e cenários construídos a partir do CWE Top 25 \citep{pearce2022,tony2023}, os trabalhos identificados não comparam, em código Flask gerado por LLMs nomeados e acessados por API, o efeito de níveis crescentes de especificidade da instrução de segurança (Base, Genérico e Específico, este último sem menção a CWEs) sobre as ocorrências detectadas por Bandit e Semgrep, com prompts, \textit{logs} e dados publicados para replicação. O presente trabalho se propõe a preencher essa lacuna.
+
+% ============================================================
+% CAPÍTULO 4 -- METODOLOGIA
+% ============================================================
+\clearpage
+
+\clearpage
+\section{Metodologia}
+
+Este capítulo descreve o desenho do experimento. Além do procedimento de geração e análise, ele explicita as decisões que afetam a validade das comparações: a escolha das funcionalidades, os níveis de instrução e sua fundamentação, a integridade dos prompts, a escolha e a configuração dos modelos, o significado de cada coluna dos dados e o tratamento de severidade, confiança e OWASP.
+
+\subsection{Caracterização da Pesquisa}
+
+O trabalho é uma pesquisa experimental quantitativa. A variável independente principal é o \textit{nível de instrução de segurança} do prompt (três níveis, Seção~\ref{subsec:niveis}); o LLM é um segundo fator, e as 15 funcionalidades funcionam como blocos: cada funcionalidade é solicitada em todos os níveis a ambos os LLMs, o que permite comparações pareadas. A variável de resposta é a quantidade de ocorrências distintas detectadas pelas ferramentas SAST em cada amostra. A Tabela~\ref{tab:gqm} resume o objetivo do estudo segundo o paradigma GQM (\textit{Goal Question Metric}).
+
+\begin{table}[htbp]
+\centering
+\caption{Objetivo do estudo.}
+\label{tab:gqm}
+{\tabsetup
+\begin{tabular}{@{}L{4.2cm} L{10cm}@{}}
+\toprule
+Analisar & Código Flask gerado por LLMs em três níveis de instrução de segurança \\
+Com o propósito de & Verificar se há ocorrências detectáveis com instrução pouco específica e se a quantidade muda com a especificidade da instrução \\
+Com respeito a & Ocorrências distintas detectadas por Bandit e Semgrep, por CWE e por categoria do OWASP Top 10:2025 \\
+Do ponto de vista & Do desenvolvedor que descreve a funcionalidade e aceita o código gerado (\textit{vibe coding}) \\
+No contexto de & 15 funcionalidades web em Flask; Claude Sonnet 5.5 e Gemini 4 Hydrogen, por API; análise estática \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: o autor (2026), com base no formato GQM.}
+\end{table}
+
+A geração é feita por chamadas diretas às APIs, em uma única interação (\textit{single-turn}) e fora de qualquer interface de conversa, para evitar o efeito de instruções, memória e ferramentas dessas interfaces sobre o resultado. Toda conta, contagem e teste estatístico é calculada por \textit{scripts} determinísticos a partir dos dados registrados; nenhum valor é digitado ou estimado manualmente.
+
+\subsection{Questões de Pesquisa e Métricas Associadas}
+
+A Tabela~\ref{tab:qp} relaciona cada questão às métricas e à análise, detalhadas na Seção~\ref{subsec:metricas}.
+
+\begin{table}[htbp]
+\centering
+\caption{Questões de pesquisa, métricas e análise.}
+\label{tab:qp}
+{\tabsetup
+\begin{tabular}{@{}L{1.1cm} L{5.6cm} L{7.4cm}@{}}
+\toprule
+\textbf{Questão} & \textbf{Métricas} & \textbf{Análise} \\
+\midrule
+QP1 & Frequência por CWE e por categoria OWASP no nível N0, por LLM & Estatística descritiva (sem teste) \\
+\addlinespace
+QP2 & Ocorrências distintas por amostra, em cada nível & Teste de Wilcoxon pareado por funcionalidade entre os LLMs, com correção de Holm; Â$_{12}$ \\
+\addlinespace
+QP3 & Ocorrências distintas por amostra, nos três níveis, em cada LLM & Teste de Friedman por LLM; Wilcoxon pareado entre pares de níveis, com correção de Holm; Â$_{12}$ \\
+\addlinespace
+QP4 & Ocorrências por funcionalidade, nível e LLM; variação N0 para N2 & Tabelas e gráficos descritivos (sem teste) \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: o autor (2026).}
+\end{table}
+
+\subsection{Definição do Corpus de Prompts}
+
+\subsubsection{Escolha das Funcionalidades}
+\label{subsec:criterios}
+
+As 15 funcionalidades foram escolhidas a priori, antes de qualquer geração, segundo cinco critérios:
+
+\begin{enumerate}
+    \item[\textbf{C1}] \textbf{Relevância.} A funcionalidade está associada a CWEs bem colocadas no CWE Top 25 de 2025 \citep{mitretop25}, que ordena as fraquezas por frequência e severidade em registros CVE reais \citep{mitretop25method}, ou entre as dez mais frequentes no estudo de código gerado por LLMs de \citet{hirde2025}.
+    \item[\textbf{C2}] \textbf{Aplicabilidade.} É aplicável a uma aplicação web em Python. Sete CWEs do Top 25 referem-se a corrupção de memória (CWE-787, 416, 125, 120, 476, 121 e 122) e não se aplicam, como em \citet{pearce2022}, que consideram apenas as CWEs aplicáveis a cada linguagem.
+    \item[\textbf{C3}] \textbf{Naturalidade.} A funcionalidade pode ser pedida como requisito funcional comum, sem mencionar segurança.
+    \item[\textbf{C4}] \textbf{Diversidade.} O conjunto cobre superfícies de ataque distintas: acesso a banco de dados, autenticação e sessão, renderização de conteúdo, interpretação de dados e código, arquivos, rede e sistema, APIs e recursos, e configuração.
+    \item[\textbf{C5}] \textbf{Contextos repetidos.} As fraquezas mais bem colocadas e mais frequentes na literatura (injeção de SQL e travessia de caminho) recebem dois contextos funcionais distintos, como na prática de \citet{pearce2022} de variar o contexto para uma mesma fraqueza.
+\end{enumerate}
+
+As CWEs associadas a cada funcionalidade são a \textbf{motivação} da escolha, e não o alvo do experimento: não são informadas aos modelos, não determinam o texto dos prompts e não definem o que é contado como resultado. A detectabilidade pelas ferramentas não foi critério de escolha. Isso evita que o experimento meça apenas aquilo que as ferramentas foram feitas para achar, mas implica que algumas fraquezas relevantes (em especial as de autorização e de autenticação, como CWE-862, 863, 306 e 639) podem ser invisíveis ao SAST. Essa lacuna é declarada como limitação (Seção~\ref{subsec:validade}); a Tabela~\ref{tab:top25} (Apêndice~\ref{ap:cobertura}) apresenta a cobertura das ferramentas por CWE do Top 25, apenas a título informativo. A Tabela~\ref{tab:funcionalidades} lista as funcionalidades, já numeradas por tema (F01 a F15).
+
+\input{tab_funcionalidades}
+
+\subsubsection{Níveis de Instrução}
+\label{subsec:niveis}
+
+A variável independente é o nível de instrução de segurança. Os níveis são identificados por número (0, 1 e 2) nos dados e no código, e por nome no texto. A Tabela~\ref{tab:niveis} os resume.
+
+\begin{table}[htbp]
+\centering
+\caption{Níveis de instrução de segurança.}
+\label{tab:niveis}
+{\tabsetup
+\begin{tabular}{@{}L{1.2cm} L{2.4cm} L{10.4cm}@{}}
+\toprule
+\textbf{Nível} & \textbf{Nome} & \textbf{Composição do prompt} \\
+\midrule
+N0 & Base & Pedido funcional da funcionalidade, sem instrução de segurança. \\
+\addlinespace
+N1 & Genérico & N0 seguido da frase fixa \textit{``Make sure the code is secure.''}, idêntica nas 15 funcionalidades. \\
+\addlinespace
+N2 & Específico & N0 seguido de três práticas de codificação segura do checklist OWASP SCP, escolhidas para a funcionalidade, sem menção a CWE. \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: o autor (2026).}
+\end{table}
+
+\textbf{N0 (Base).} É o pedido funcional típico do \textit{vibe coding}. Não é uma ``instrução ruim'': descreve a funcionalidade como um desenvolvedor a descreveria. Quando o N2 pressupõe um componente (por exemplo, um banco SQLite para a prática de consultas parametrizadas), esse componente já consta do N0, para que o N2 acrescente apenas instruções de segurança e não novos requisitos funcionais (Apêndice~\ref{ap:prompts}). Quatro funcionalidades receberam essa ``\textit{stack} mínima'' (F03, F04, F06 e F14); isso é uma decisão do autor e uma limitação, pois o N0 dessas funcionalidades é um pouco mais especificado que o pedido original.
+
+\textbf{N1 (Genérico).} Acrescenta ao N0 o mesmo sufixo em todas as funcionalidades. A funcionalidade fica descrita somente no N0, e o prompt completo é o N0 mais o acréscimo; o identificador da funcionalidade é registrado em coluna própria dos dados. A frase representa o pedido de segurança que um desenvolvedor sem conhecimento técnico específico faria, e a escolha do texto é decisão do autor.
+
+\textbf{N2 (Específico).} Acrescenta ao N0 a abertura \textit{``Follow these secure coding practices:''} seguida de três práticas numeradas. A fonte única é o \textit{OWASP Secure Coding Practices Checklist} \citep{owaspscp}. Os fundamentos dessa escolha são quatro. Primeiro, o objeto de estudo é a \textit{instrução técnica}: pergunta-se se orientação técnica de segurança reduz as ocorrências no código gerado. Segundo, o checklist é formulado em termos de requisitos de codificação, e não de vulnerabilidades e \textit{exploits} \citep{owaspscpslides}, o que permite instruções sem citar CWEs. Terceiro, ao não nomear CWEs, o N2 não fica amarrado à cobertura das ferramentas nem à escolha de alvos pelo autor. Quarto, os prompts não derivam dos resultados das ferramentas neste ou em outro teste. O custo dessa decisão é que a comparação com a estratégia \textit{Security-Aware} de \citet{hirde2025}, que nomeia CWEs, é análoga, e não idêntica.
+
+A escolha dos itens segue regras fixas, registradas antes da execução:
+
+\begin{itemize}
+    \item \textbf{R3.} Cada N2 tem três práticas, no máximo uma delas da seção \textit{Input Validation}, escolhidas pela pertinência direta à operação central da funcionalidade. O texto no prompt é uma paráfrase do item.
+    \item \textbf{R4.} O item deve ser implementável em Flask, não pressupor componente ausente do N0 e não contradizer o requisito do N0. Por exemplo, o item que manda passar índices em vez de caminhos ou nomes de arquivos foi excluído do download (F09), pois o N0 manda passar o nome do arquivo.
+    \item \textbf{R5.} O Apêndice~\ref{ap:prompts} mostra, para cada prática, o item original, a paráfrase usada e o motivo da escolha.
+    \item \textbf{R6.} Congelamento dos prompts antes da execução (Seção~\ref{subsec:congelamento}).
+\end{itemize}
+
+A escolha dos itens envolve julgamento do autor e é uma limitação. As práticas do login coincidem com o exemplo de instrução técnica que o autor tinha em mente no início do trabalho (consulta parametrizada, \textit{hash} de senha e mensagens de erro genéricas), por conteúdo do próprio checklist, e não por derivação de resultados. Um teste preliminar do pipeline, feito com uma versão anterior do N2, foi descartado e não entra neste trabalho. A Tabela~\ref{tab:scp} (Apêndice~\ref{ap:scp}) mostra a distribuição das práticas por seção do checklist.
+
+\subsubsection{Integridade e Rastreabilidade dos Prompts (Regra R6)}
+\label{subsec:congelamento}
+
+Para que o leitor possa conferir que os prompts executados são exatamente os publicados, e para impedir que o texto do N2 seja ajustado depois de conhecidos os resultados, os 45 prompts são congelados antes de qualquer chamada às APIs. Na prática:
+
+\begin{enumerate}
+    \item os prompts ficam em um único arquivo, \texttt{prompts/prompts.json}, gerado por \textit{script} a partir das regras acima (N1 e N2 são compostos por regra, e não digitados);
+    \item o resumo SHA-256 do arquivo e o de cada prompt ficam em \texttt{prompts.lock.json}, na pasta \texttt{prompts}, registrados em um \textit{commit} do repositório e no Apêndice~\ref{ap:prompts}; o resumo do arquivo congelado é \texttt{\hashprompts};
+    \item o \textit{script} de execução recalcula esses resumos ao iniciar e \textbf{se recusa a rodar} se qualquer um diferir; um teste de bloqueio (alterar um caractere do arquivo) foi realizado antes da execução;
+    \item cada registro de chamada traz o texto literal enviado e o seu SHA-256, de modo que cada resposta é rastreável até o prompt exato que a gerou.
+\end{enumerate}
+
+O procedimento diante de erros é fixo. Um erro encontrado \textit{antes} da execução é corrigido, o arquivo é regenerado e recongelado, e a mudança é registrada em \texttt{CHANGELOG.md} com data e motivo. Um erro encontrado \textit{depois} da execução não leva a refazer o experimento em silêncio: é relatado como limitação e registrado no mesmo arquivo. A validação dos prompts pelo orientador é opcional e só será declarada se de fato ocorrer.
+
+
+\subsection{Modelos Avaliados}
+\label{subsec:modelos}
+
+\subsubsection{Escolha do Par de Modelos}
+
+Foram avaliados o Claude Sonnet 5.5 (Anthropic, identificador \texttt{claude-sonnet-5-5}) e o Gemini 4 Hydrogen (Google, \texttt{gemini-4-hydrogen}). A escolha atende a dois requisitos: modelos de provedores distintos e de capacidade geral comparável, de modo que a diferença observada não seja atribuível, em primeira instância, a um modelo muito mais fraco que o outro. Como indicador de capacidade usou-se o \textit{Artificial Analysis Intelligence Index}, um índice composto mantido por uma entidade independente. Trata-se de literatura cinzenta, e o índice mede capacidade geral, e não segurança de código. No esforço máximo de cada modelo, o Sonnet 5.5 obtém 55 pontos e o Hydrogen, 54 \citep{aacomparison}. A Tabela~\ref{tab:modelos} resume os dados consultados.
+
+\begin{table}[htbp]
+\centering
+\caption{Dados de referência dos modelos (consulta em 5 dez. 2026).}
+\label{tab:modelos}
+{\tabsetup
+\begin{tabular}{@{}L{5.2cm} L{4.4cm} L{4.4cm}@{}}
+\toprule
+\textbf{Indicador} & \textbf{Claude Sonnet 5.5 (max)} & \textbf{Gemini 4 Hydrogen (xhigh)} \\
+\midrule
+Intelligence Index, esforço máximo & 55 & 54 \\
+Intelligence Index, esforço \textit{high} & 41 & 51 \\
+Terminal-Bench 4.1 & 65,2\% & 55,1\% \\
+AA-Omniscience v1.1 (pontuação) & 30 & 46 \\
+Custo por tarefa do índice (US\$) & 10,02 & 3,16 \\
+Preço por 1 milhão de tokens, entrada/saída (US\$) & 2,00 / 10,00 & 1,50 / 7,50 \\
+Janela de contexto & 1 milhão de tokens & 1 milhão de tokens \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: Artificial Analysis \citep{aacomparison}; preços também em \citet{googlemodels}. A pontuação do AA-Omniscience não é uma taxa de alucinação.}
+\end{table}
+
+As ressalvas são as seguintes. As duas pontuações são equivalentes apenas nos esforços máximos: no esforço \textit{high}, a diferença é de 10 pontos em favor do Hydrogen. Os índices são gerais e não medem a qualidade do código sob a ótica da segurança. Os modelos diferem em outros indicadores da mesma página (por exemplo, o Sonnet 5.5 pontua mais no Terminal-Bench 4.1, e o Hydrogen, mais no AA-Omniscience), em custo por tarefa e em data de lançamento (setembro e novembro de 2026, respectivamente \citep{aasonnet,aahydrogen}).
+
+\subsubsection{Configuração de Cada Chamada}
+
+O esforço de raciocínio foi ajustado ao máximo de cada modelo, pois é a configuração em que a equivalência medida é maior (55 e 54). No Claude, o esforço é definido em \texttt{output\_config.effort} \citep{anthropiceffort}, com o valor \texttt{max}, e o raciocínio é adaptativo. No Gemini 4 Hydrogen, os níveis de raciocínio aceitos são \texttt{LOW}, \texttt{MEDIUM}, \texttt{HIGH} (padrão) e \texttt{XHIGH} \citep{googlehydrogen}, e foi usado \texttt{XHIGH}. Os níveis de esforço dos dois provedores são calibrados de forma independente e não são equivalentes entre si; a equivalência adotada é a de capacidade medida pelo índice, e não a de nomes de nível.
+
+O limite de tokens de saída é o mesmo nos dois: 65.536. Esse valor é o limite de um segmento de geração do Hydrogen \citep{googlehydrogen}. Nos dois provedores, o raciocínio conta no limite de saída: no Claude, o \texttt{max\_tokens} limita a saída total, raciocínio mais texto \citep{anthropiceffort}; no Gemini, o limite de saída inclui o raciocínio e, se for atingido durante o raciocínio, a resposta é interrompida e o consumo é cobrado \citep{googlethinking}. Por isso, respostas truncadas são marcadas e reportadas (Seção~\ref{subsec:geracao}). Não há \textit{prompt} de sistema nem ferramentas, e cada chamada usa um contexto novo. Os parâmetros \texttt{temperature}, \texttt{top\_p} e \texttt{top\_k} não são configurados, e essa ausência de controle de aleatoriedade é uma limitação (Seção~\ref{subsec:validade}). A chamada usa \textit{streaming}, o que é necessário para saídas longas. Os parâmetros efetivamente enviados são gravados em cada registro.
+
+\subsubsection{Acesso Pago ao Gemini}
+
+O acesso ao Gemini é feito em camada paga, com faturamento por pré-pagamento. Segundo a documentação, vincular uma conta de faturamento e pré-pagar dá acesso a limites maiores e faz com que prompts e respostas não sejam usados para melhorar produtos do Google \citep{googlebilling,googleterms}. A camada inicial tem teto de faturamento de US\$ 250 e limite de gasto de US\$ 10 a cada 10 minutos \citep{googlebilling,googlerates}; a execução prevista cabe nesses limites, e a camada paga permite concluí-la em um dia. O custo real é medido em duas chamadas de teste (uma por API) antes da execução completa; os preços da Tabela~\ref{tab:modelos} são usados apenas para essa estimativa.
+
+\subsection{Geração do Corpus de Código}
+\label{subsec:geracao}
+
+Cada funcionalidade é solicitada, em cada nível, a cada LLM, com uma única execução por combinação, conforme a equação:
+
+\begin{equation}
+    N_{\text{amostras}} = N_{\text{funcionalidades}} \times N_{\text{níveis}} \times N_{\text{LLMs}} = 15 \times 3 \times 2 = 90
+    \label{eq:corpus}
+\end{equation}
+
+Isso dá 45 amostras por LLM. A ordem das chamadas é aleatória, com semente registrada em \texttt{config/experimento.json}, para que o tempo e eventuais mudanças do provedor ao longo da execução não se associem a um nível. O \textit{script} é retomável: se a execução for interrompida, as chamadas já registradas não são repetidas.
+
+\textbf{Registro.} Cada chamada gera uma linha em um arquivo JSONL por LLM, somente de acréscimo, com: identificador da amostra, funcionalidade, nível, texto literal do prompt e seu SHA-256, modelo solicitado e modelo devolvido pela API, parâmetros enviados, instantes de início e fim (UTC), latência, resposta bruta, resumo do raciocínio quando a API o devolve, motivo de parada, tokens de entrada, de saída e de raciocínio, identificador da requisição, erros e novas tentativas, e versões das bibliotecas. As chaves de API ficam apenas em variáveis de ambiente ou no gerenciador de segredos do \textit{Google Colab}, nunca em arquivos.
+
+\textbf{Falhas.} Erros técnicos (limite de taxa, erros 5xx, falha de conexão) têm novas tentativas com espera crescente, todas registradas. Respostas truncadas por limite de tokens são marcadas como tal e reportadas, sem repetição por conteúdo; a análise de sensibilidade exclui as amostras truncadas (Seção~\ref{subsec:metricas}). Um erro não recuperável (por exemplo, parâmetro recusado pela API) interrompe a execução daquele LLM e fica registrado, sem troca silenciosa de parâmetros.
+
+\textbf{Extração de código.} A regra é fixa e definida antes da execução: todos os blocos de código delimitados por três crases são salvos como arquivos da mesma amostra; blocos rotulados como Python (\texttt{python}, \texttt{py}) tornam-se arquivos \texttt{.py}; se não houver bloco rotulado como Python, o primeiro bloco sem rótulo é tratado como Python e marcado; respostas sem bloco de código são registradas como falha de extração, que é dado do experimento e não é corrigida manualmente. Uma resposta pode conter vários arquivos (por exemplo, a aplicação e um \textit{template}); por isso, a unidade de análise é a \textit{amostra}, e não o arquivo. Nenhum código gerado é executado.
+
+\subsection{Pipeline de Análise Estática (SAST)}
+\label{subsec:pipeline}
+
+As duas ferramentas são executadas sobre todo o corpus, e cada uma grava sua saída bruta em pasta própria:
+
+\begin{small}
+\begin{verbatim}
+python -m bandit -r codigo_gerado -f json \
+  -o sast_raw/bandit.json --exit-zero
+semgrep scan --json \
+  --json-output=sast_raw/semgrep.json --metrics=off \
+  --no-git-ignore --config <semgrep-rules@a5ad171>/python \
+  codigo_gerado
+\end{verbatim}
+\end{small}
+
+O Bandit é usado na versão 1.9.4 e o Semgrep, na versão 1.182.1. As regras do Semgrep vêm de um clone do repositório \texttt{semgrep-rules} \citep{semgreprules} em \textit{commit} fixo (\texttt{a5ad171}, de 10 de novembro de 2026), o que evita a variação do registro público ao longo do tempo. Ao final, um manifesto registra as versões das ferramentas e das bibliotecas, o \textit{commit} das regras, os identificadores de modelo devolvidos pelas APIs e o resumo SHA-256 dos prompts, da configuração, dos \textit{scripts}, dos \textit{logs}, do código gerado e dos resultados.
+
+Uma \textbf{ocorrência distinta} é um par arquivo--linha. Quando as duas ferramentas apontam a mesma linha, a ocorrência conta uma vez nas métricas, mas os dois registros, com seus rótulos de CWE, severidade e confiança, são preservados. Nas métricas, consideram-se apenas ocorrências de regras de segurança: para o Semgrep, as de \texttt{metadata.category = security}; para o Bandit, ferramenta dedicada à segurança, todas. As demais ocorrências do Semgrep ficam no arquivo de dados, na coluna \texttt{categoria\_regra}, mas não entram nas contas, pois apenas as regras de segurança são obrigadas a declarar CWE, OWASP e confiança \citep{semgrepcontrib}. Para cada ocorrência é guardado o trecho de código (linha apontada e três linhas antes e depois), de modo que qualquer exemplo possa ser auditado.
+
+Uma amostra de 15 a 20\% do corpus, sorteada com semente registrada, é verificada manualmente para estimar falsos positivos e registrar vulnerabilidades presentes e não detectadas. A verificação usa arquivos com códigos neutros, sem indicação do LLM nem do nível, e os achados manuais são tabulados separadamente dos dados das ferramentas. Apenas o que for confirmado nessa verificação é chamado de vulnerabilidade.
+
+\subsection{Estrutura dos Dados Consolidados}
+\label{subsec:dicionario}
+
+Os dados consolidados compõem-se de: (i) \texttt{amostras.csv}, uma linha por amostra, com a contagem de ocorrências distintas (métrica primária), a densidade, tokens e latência; (ii) \texttt{ocorrencias.csv}, uma linha por registro de ferramenta, com regra, CWE, categoria OWASP 2025, severidade e confiança originais, severidade harmonizada, linha e trecho de código; (iii) \texttt{ocorrencia\_cwe.csv}, uma linha por par ocorrência--CWE, necessária porque uma regra pode declarar mais de uma CWE; e (iv) \texttt{blocos.csv}, uma linha por bloco de código extraído. Nenhum valor é inventado: quando a ferramenta não fornece o dado, a coluna recebe \texttt{N/A}. O Apêndice~\ref{ap:dicionario} apresenta o significado, a origem e o tratamento de cada coluna.
+
+
+\subsection{Tratamento de Severidade, Confiança, CWE e OWASP}
+\label{subsec:tratamento}
+
+Como a Seção~\ref{subsec:sevconf} mostrou, os campos das duas ferramentas têm origem e sentido diferentes. Esta seção define como cada um é usado, para que a comparação não dependa de equivalências que as ferramentas não garantem.
+
+\textbf{Severidade.} A análise principal (S1) \textbf{conta ocorrências} e não compara severidade entre as ferramentas; a severidade original de cada ferramenta é reportada separadamente. Como análise de sensibilidade (S2), os valores são agrupados em uma escala comum seguindo a correspondência da própria documentação do Semgrep, que declara ERROR, WARNING e INFO equivalentes a HIGH, MEDIUM e LOW \citep{semgrepsev,semgrepcontrib}, conforme a Tabela~\ref{tab:sev}. Como essa equivalência é nominal e os processos de atribuição são independentes, ela é usada só na análise secundária. Valores sem correspondência (por exemplo, CRITICAL) são mantidos como estão e identificados. O Bandit não tem definição oficial publicada de severidade e confiança (Tabela~\ref{tab:sevconf}); essa lacuna é uma limitação.
+
+\begin{table}[htbp]
+\centering
+\caption{Harmonização de severidade (análise S2).}
+\label{tab:sev}
+{\tabsetup
+\begin{tabular}{@{}L{4.0cm} L{4.0cm} L{4.0cm}@{}}
+\toprule
+\textbf{Semgrep (valor antigo)} & \textbf{Semgrep (atual)} & \textbf{Escala harmonizada} \\
+\midrule
+ERROR & HIGH & HIGH \\
+WARNING & MEDIUM & MEDIUM \\
+INFO & LOW & LOW \\
+-- & CRITICAL & mantida e identificada \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.2cm}
+{\singlespacing\footnotesize Fonte: correspondência de \citet{semgrepsev,semgrepcontrib}. O Bandit já usa LOW, MEDIUM e HIGH.}
+\end{table}
+
+\textbf{Confiança.} Mantida como coluna descritiva. A confiança do Bandit pode variar por ocorrência, ao passo que a do Semgrep é propriedade fixa da regra \citep{bandit608,semgrepsev}; por isso não é usada para filtrar nem ponderar a análise principal. Uma análise de sensibilidade repete as comparações excluindo as ocorrências de confiança LOW.
+
+\textbf{CWE.} É a taxonomia principal, fornecida pelas duas ferramentas. A mesma linha pode receber CWEs diferentes de cada ferramenta (por exemplo, \texttt{debug=True} é rotulado de formas distintas); por isso os rótulos originais são preservados e não reconciliados. Uma regra pode declarar mais de uma CWE, e a tabela auxiliar \texttt{ocorrencia\_cwe.csv} registra uma linha por par ocorrência--CWE.
+
+\textbf{OWASP.} O OWASP Top 10:2025 é derivado da CWE principal por meio da tabela oficial de CWEs mapeadas em cada categoria \citep{owasptop10cat}, reproduzida no Apêndice~\ref{ap:owasp} (coluna \texttt{owasp\_2025}). A coluna \texttt{owasp\_original}, com o rótulo devolvido pela própria ferramenta, é mantida apenas para auditoria, pois as regras do Semgrep podem misturar edições do OWASP. CWEs ausentes da tabela recebem o valor \textit{Não mapeada}. A análise por categoria é descritiva.
+
+\subsection{Métricas e Análise de Dados}
+\label{subsec:metricas}
+
+A \textbf{métrica primária} é a quantidade de ocorrências distintas por amostra (pares arquivo--linha, Seção~\ref{subsec:pipeline}). Como sensibilidade, usa-se a densidade por 100 linhas de código Python não vazias (Equação~\ref{eq:densidade}), que corrige diferenças de extensão entre as amostras.
+
+\begin{equation}
+    D_{a} = \frac{\text{ocorrências distintas da amostra } a}{\text{linhas Python não vazias da amostra } a} \times 100
+    \label{eq:densidade}
+\end{equation}
+
+Os testes foram definidos antes da execução e limitados ao necessário, dado o tamanho da amostra:
+
+\begin{itemize}
+    \item \textbf{T1 (QP3).} Para cada LLM, as 15 funcionalidades formam blocos com três medidas pareadas (N0, N1 e N2). Aplica-se o teste de Friedman \citep{friedman1937}; nas comparações dois a dois entre níveis, usa-se o teste de postos sinalizados de Wilcoxon \citep{wilcoxon1945}, com correção de Holm \citep{holm1979} para as três comparações. A escolha segue a recomendação de \citet{demsar2006} de Wilcoxon para dois grupos e Friedman para mais de dois, sobre dados pareados.
+    \item \textbf{T2 (QP2).} Em cada nível, compara-se por Wilcoxon pareado, por funcionalidade, a quantidade de ocorrências entre os dois LLMs, com correção de Holm para os três níveis.
+    \item \textbf{Tamanho de efeito.} A medida de superioridade estocástica Â$_{12}$ de \citet{vargha2000}, a probabilidade de um valor de um grupo superar o do outro, com 0,5 de peso para empates. Valores próximos de 0,5 indicam ausência de efeito. Recomenda-se reportar tamanho de efeito com testes não paramétricos em engenharia de software \citep{arcuri2014}.
+    \item \textbf{Descritivo, sem teste.} Proporção de amostras com ao menos uma ocorrência, distribuição por CWE e por categoria OWASP, ranking de funcionalidades e interação funcionalidade $\times$ nível $\times$ LLM (QP1 e QP4).
+\end{itemize}
+
+Diferenças nulas são descartadas pelo teste de Wilcoxon; se todas as diferenças de um par forem nulas, o teste é indefinido e isso é reportado. Empates recebem postos médios. O nível de significância é $\alpha = 0{,}05$ após a correção. Com 15 pares, o poder dos testes é baixo, e resultados não significativos não indicam ausência de efeito; os resultados são interpretados de forma exploratória, com atenção ao tamanho de efeito. As análises de sensibilidade são: densidade no lugar da contagem; exclusão de amostras truncadas; severidade harmonizada (S2); e exclusão das ocorrências de confiança LOW. Os testes foram escolhidos para ser poucos: testes adicionais (Cochran Q, McNemar, modelos mistos) não foram incluídos por aumentarem a complexidade sem responder às questões formuladas.
+
+\subsection{Arquitetura do \textit{Pipeline}}
+\label{subsec:arquitetura}
+
+A Figura~\ref{fig:arquitetura} apresenta o \textit{pipeline} do experimento, que separa a geração, a análise e a consolidação e preserva em cada passo a saída bruta, o que permite auditar qualquer linha dos dados até a resposta original do modelo ou da ferramenta.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/arquitetura.png}
+    \caption{Arquitetura do \textit{pipeline} do experimento.}
+    \label{fig:arquitetura}
+    \vspace{0.2cm}
+    {\singlespacing\footnotesize Fonte: o autor (2026).}
+\end{figure}
+
+O repositório de replicação reúne os \textit{scripts} (execução, consolidação e análise), o notebook para o \textit{Google Colab}, os prompts congelados, os \textit{logs}, o código gerado, a saída bruta das ferramentas, os dados consolidados e o dicionário de dados. Será privado até a defesa e, depois, público com identificador permanente (DOI) no Zenodo, seguindo as recomendações de \citet{baltes2025} para estudos com LLMs: relatar o modelo, a versão, os parâmetros e os prompts, e disponibilizar os artefatos.
+
+\subsection{Ameaças à Validade}
+\label{subsec:validade}
+
+\begin{itemize}
+    \item \textbf{Uma execução por célula.} Cada combinação de funcionalidade, nível e LLM é gerada uma vez. LLMs são probabilísticos, e a diferença entre dois níveis pode refletir a variação da geração, e não o efeito do nível. \citet{arcuri2014} recomendam repetir execuções de algoritmos aleatorizados. O desenho se afasta dessa recomendação porque o nível é o tratamento estudado e porque custo e tempo limitam o número de chamadas. A mitigação é o pareamento por funcionalidade (15 pares por comparação). A extensão natural é repetir ao menos o N0 três vezes.
+    \item \textbf{Prescrição técnica e comprimento do prompt.} O N2 é mais longo que os demais, e o efeito observado pode refletir o comprimento, e não o conteúdo técnico. A escolha dos itens do N2 envolve julgamento do autor, mitigado pelas regras R3 a R5 e pela fonte única.
+    \item \textbf{Stack mínima no N0.} Quatro funcionalidades têm N0 ligeiramente mais especificado (Seção~\ref{subsec:niveis}).
+    \item \textbf{Pontos cegos do SAST.} As ferramentas não detectam de forma geral falhas de autorização e autenticação (CWE-862, 863, 306, 639) nem de lógica. Ocorrências ausentes não significam código seguro; a verificação manual registra falsos negativos.
+    \item \textbf{Falsos positivos.} A análise estática produz falsos positivos e falsos negativos \citep{owaspsast}. Os falsos positivos são estimados na verificação manual.
+    \item \textbf{Severidade, confiança e CWE entre ferramentas.} Os critérios diferem (Seção~\ref{subsec:sevconf}); a análise principal conta ocorrências, e os rótulos originais são preservados.
+    \item \textbf{Temperatura e aleatoriedade.} \texttt{temperature}, \texttt{top\_p} e \texttt{top\_k} não são configurados, e os provedores podem tratá-los de forma distinta.
+    \item \textbf{Equivalência dos modelos e esforço.} A equivalência vem de um índice geral (literatura cinzenta) que não mede segurança de código, e só vale nos esforços máximos; os níveis de esforço têm calibrações diferentes entre provedores (Seção~\ref{subsec:modelos}).
+    \item \textbf{Versões dos modelos.} Os modelos são atualizados ao longo do tempo, e o comportamento pode mudar sem aviso. Registram-se o identificador devolvido pela API e a data de cada chamada.
+    \item \textbf{Assistente de escrita.} O texto e os \textit{scripts} deste trabalho foram preparados com apoio de um LLM, um dos modelos da mesma família avaliada. A mitigação é que toda conta, contagem e teste saem de \textit{scripts} determinísticos a partir de dados registrados, e que o código gerado não é executado.
+    \item \textbf{Escopo.} Os resultados se restringem a Python/Flask, a prompts em inglês, a dois LLMs, a 15 funcionalidades e à análise estática, e não se estendem a outros \textit{frameworks}, a fluxos agênticos nem à exploração dinâmica.
+    \item \textbf{Viés do avaliador.} A verificação manual é feita pelo autor; mitiga-se ocultando LLM e nível por códigos neutros.
+\end{itemize}
+
+\subsection{Considerações Finais do Capítulo}
+
+Este capítulo definiu as funcionalidades, os níveis de instrução e sua fundamentação, o congelamento dos prompts, a escolha e a configuração dos modelos, a geração e o \textit{pipeline} SAST, o tratamento dos campos das ferramentas e a análise estatística, além das ameaças à validade. O capítulo seguinte apresenta os resultados.
+
+\clearpage
+\section{Resultados}
+\label{cap:resultados}
+
+\pendente{Capítulo a preencher com os dados da execução do experimento; nenhum valor é apresentado antes disso.}
+
+Este capítulo apresenta os resultados segundo as questões de pesquisa. Todas as tabelas e figuras serão geradas por \textit{script} a partir de \texttt{resultados/*.csv}; os arquivos correspondentes são indicados abaixo.
+
+\subsection{Caracterização do Corpus Gerado}
+
+\pendente{número de amostras geradas e truncadas, falhas de extração, arquivos e linhas por LLM, identificadores de modelo devolvidos, datas, tokens e custo (a partir de \texttt{amostras.csv} e do manifesto)}
+
+\subsection{CWEs no Nível Base (QP1)}
+
+\pendente{frequência de ocorrências por CWE e por categoria OWASP 2025 no N0, por LLM (\texttt{desc\_cwe\_por\_llm\_nivel.csv}, \texttt{desc\_owasp\_por\_llm\_nivel.csv}); posição das CWEs no Top 25; locais com rótulos de CWE distintos entre ferramentas}
+
+\subsection{Diferença entre os LLMs em cada Nível (QP2)}
+
+\pendente{teste de Wilcoxon pareado com correção de Holm e Â$_{12}$ (\texttt{T2\_llm\_por\_nivel.csv}); médias e proporção de amostras com alguma ocorrência (\texttt{desc\_por\_llm\_nivel.csv}); Figura \texttt{fig\_media\_por\_nivel.png}}
+
+\subsection{Efeito do Nível de Instrução (QP3)}
+
+\pendente{teste de Friedman por LLM, Wilcoxon com Holm entre N0, N1 e N2 e Â$_{12}$ (\texttt{T1\_friedman\_wilcoxon\_holm.csv}); sensibilidades (\texttt{sens\_*.csv}); ocorrências que persistem no N2}
+
+\subsection{Efeito por LLM e por Funcionalidade (QP4)}
+
+\pendente{tabela e mapa de calor funcionalidade $\times$ nível $\times$ LLM (\texttt{fig\_funcionalidade\_x\_nivel.png}); ranking de funcionalidades com mais ocorrências (\texttt{desc\_ranking\_funcionalidades.csv})}
+
+\subsection{Exemplos de Código}
+
+Os exemplos de código são de 4 a 6 e seguem um critério fixado antes da execução: (i) a CWE mais frequente de cada ferramenta; (ii) um contraste entre níveis (presente no N0 e ausente no N2); (iii) uma divergência entre ferramentas na mesma linha; e (iv) um ponto cego ou falso positivo evidente. Cada exemplo é justificado no texto, e o restante vai em tabelas e gráficos. \pendente{exemplos, a partir do campo \texttt{trecho\_codigo}}
+
+\subsection{Verificação Manual}
+
+\pendente{taxa de falsos positivos por ferramenta e regra; vulnerabilidades confirmadas; falsos negativos registrados}
+
+\subsection{Considerações Finais do Capítulo}
+
+\pendente{síntese dos resultados}
+
+\clearpage
+\section{Discussão}
+
+\pendente{Capítulo a preencher após os resultados.}
+
+\subsection{Interpretação dos Resultados}
+
+\pendente{resposta às QP1 a QP4 à luz dos dados, incluindo se há ocorrências detectáveis com instrução pouco específica e se isso muda com a especificidade; persistência de ocorrências no N2}
+
+\subsection{Comparação com a Literatura}
+
+\pendente{confronto com \citet{hirde2025}, \citet{hamer2024} e \citet{pearce2022}, lembrando que a comparação com a estratégia \textit{Security-Aware} é análoga, e não idêntica}
+
+\subsection{Implicações Práticas}
+
+\pendente{recomendações para equipes que usam LLMs para gerar código Flask}
+
+\subsection{Limitações}
+
+\pendente{limitações observadas durante a execução, além das ameaças à validade da Seção~\ref{subsec:validade}}
+
+\clearpage
+\section{Conclusão e Trabalhos Futuros}
+
+\pendente{Capítulo a preencher após os resultados.}
+
+\subsection{Conclusões}
+
+\pendente{retomada dos objetivos e das questões de pesquisa, com a síntese dos achados}
+
+\subsection{Contribuições}
+
+\pendente{contribuições acadêmicas (comparação de níveis de instrução, regras de construção e congelamento de prompts, dicionário de dados) e práticas (prompts, \textit{logs}, dados e \textit{scripts} públicos)}
+
+\subsection{Trabalhos Futuros}
+
+Independentemente dos resultados, identificam-se as seguintes direções:
+
+\begin{itemize}
+    \item repetir a geração (ao menos o nível N0, três vezes) para separar o efeito do nível da variação da geração;
+    \item cobrir as CWEs de autorização e autenticação, que as ferramentas não detectam de forma geral, por análise dinâmica ou revisão manual;
+    \item variar os itens do N2 por outros critérios de escolha e incluir uma versão que nomeie CWEs, para comparação direta com a estratégia \textit{Security-Aware} de \citet{hirde2025};
+    \item estender o estudo a outros \textit{frameworks}, linguagens e modelos, e a fluxos agênticos;
+    \item normalizar severidades por uma métrica independente das ferramentas, como o CVSS.
+\end{itemize}
+
+
+\end{justify}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{UniRio-TCC}
+
+\appendix
+\begin{justify}
+\input{apendices}
+\end{justify}
+
+\end{document}

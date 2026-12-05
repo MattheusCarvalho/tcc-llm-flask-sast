@@ -1,0 +1,25 @@
+# Chaves e segredos: NUNCA versionar
+.env
+*.key
+*secret*
+!docs/*secret*
+colab_secrets*
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+# Clone temporario das regras do Semgrep (fica fora do repositorio)
+_semgrep-rules/
+# Sistema
+.DS_Store
+
+# LaTeX
+monografia/*.aux
+monografia/*.log
+monografia/*.toc
+monografia/*.lof
+monografia/*.lot
+monografia/*.out
+monografia/*.bbl
+monografia/*.blg

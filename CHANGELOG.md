@@ -1,0 +1,10 @@
+# Registro de mudancas
+
+Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e motivo (regra R6).
+
+## [1.0] - 2026-12-05
+- Prompts congelados (45: 15 funcionalidades x 3 niveis). SHA-256 em `prompts/prompts.lock.json` e no Apendice A da monografia.
+- Script do experimento (`scripts/run_experiment.py`), analise (`scripts/analise.py`) e tabela CWE -> OWASP Top 10:2025.
+
+## [1.1] - 2026-12-05
+- Adicionado `monografia/` (fonte LaTeX). Prompts, lock e script de verificacao (R6) inalterados: o hash `aa67df91...5647fef` continua valido.

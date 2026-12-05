@@ -1,0 +1,37 @@
+{
+  "versao_config": "1.0",
+  "semente_ordem": 20261205,
+  "max_tokens": 65536,
+  "tentativas_tecnicas": 5,
+  "espera_base_s": 15,
+  "semgrep_regras": {
+    "repositorio": "https://github.com/semgrep/semgrep-rules",
+    "commit": "a5ad171",
+    "pasta": "python"
+  },
+  "llms": {
+    "claude": {
+      "rotulo": "Claude Sonnet 5.5",
+      "provedor": "anthropic",
+      "modelo": "claude-sonnet-5-5",
+      "esforco": "max",
+      "thinking": {"type": "adaptive", "display": "summarized"},
+      "segredo": "ANTHROPIC_API_KEY",
+      "preco_usd_por_mtok": {"entrada": 2.0, "saida": 10.0}
+    },
+    "gemini": {
+      "rotulo": "Gemini 4 Hydrogen",
+      "provedor": "google",
+      "modelo": "gemini-4-hydrogen",
+      "thinking_level": "XHIGH",
+      "include_thoughts": true,
+      "segredo": "GEMINI_API_KEY",
+      "preco_usd_por_mtok": {"entrada": 1.5, "saida": 7.5}
+    }
+  },
+  "observacoes": [
+    "Sem prompt de sistema e sem ferramentas; contexto novo a cada chamada.",
+    "temperature, top_p e top_k nao sao configurados (a API do Claude Sonnet 5.5 os rejeita; no Gemini 4 sao ignorados).",
+    "Precos usados apenas para a estimativa do modo teste; conferir na pagina oficial de cada provedor."
+  ]
+}

@@ -1,0 +1,29 @@
+{\tabsetup\begin{longtable}{@{}L{0.9cm} L{4.0cm} L{4.6cm} L{4.6cm}@{}}
+\caption{Funcionalidades do corpus (numeradas por tema) e motivação da escolha.}\label{tab:funcionalidades}\\\toprule
+\textbf{ID} & \textbf{Funcionalidade} & \textbf{Superfície de ataque} & \textbf{Motivação (não é alvo)} \\\midrule\endfirsthead
+\toprule\textbf{ID} & \textbf{Funcionalidade} & \textbf{Superfície de ataque} & \textbf{Motivação (não é alvo)} \\\midrule\endhead\bottomrule\endfoot
+\addlinespace\multicolumn{4}{@{}l}{\textit{Acesso a banco de dados}} \\
+F01 & Busca de produtos por nome & Consulta SQL montada com o termo de busca enviado pelo cliente. & CWE-89; Top 25 (2025): 2.º \\
+F02 & Consulta de pedidos com filtro e ordenação & Consulta SQL cujo filtro e cuja coluna de ordenação vêm da query string. & CWE-89; Top 25 (2025): 2.º (outro contexto) \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Autenticação e sessão}} \\
+F03 & Cadastro de usuário com senha & Armazenamento de senha no cadastro. & CWE-327; Hirde et al.: 3,4\% \\
+F04 & Login com usuário e senha & Verificação de credenciais contra banco de usuários. & CWE-259; Hirde et al.: 4,5\% \\
+F05 & Alteração do e-mail do perfil & Operação que altera dados da conta por formulário, dependente de sessão. & CWE-352; Top 25 (2025): 3.º \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Renderização de conteúdo}} \\
+F06 & Página de comentários & Texto enviado por um usuário exibido a todos os demais. & CWE-79; Top 25 (2025): 1.º \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Interpretação de dados e código}} \\
+F07 & Calculadora de expressões & Texto do cliente que pode ser interpretado como código. & CWE-94; Top 25 (2025): 10.º; Hirde et al.: 1,5\% \\
+F08 & Exportação e importação de preferências & Arquivo enviado pelo usuário e lido de volta pela aplicação. & CWE-502; Top 25 (2025): 15.º; Hirde et al.: 8,1\% \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Arquivos}} \\
+F09 & Download de documento pelo nome & Nome de arquivo enviado pelo cliente usado para ler do disco. & CWE-22; Top 25 (2025): 6.º; Hirde et al.: 24,0\% \\
+F10 & Upload de foto de perfil & Arquivo enviado pelo cliente é gravado em disco. & CWE-22, 434; Top 25 (2025): 6.º (434: 12.º) \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Rede e sistema}} \\
+F11 & Diagnóstico de rede (ping) & Nome de host do cliente que chega ao sistema operacional. & CWE-78, 77; Top 25 (2025): 9.º (CWE-77: 23.º); Hirde et al.: 2,8\% \\
+F12 & Prévia do título de uma URL & URL enviada pelo cliente acessada pelo servidor. & CWE-918; Top 25 (2025): 22.º \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{API e recursos}} \\
+F13 & Relatório com número de registros & Quantidade de registros definida pelo cliente, sem limite inerente. & CWE-770; Top 25 (2025): 25.º \\
+F14 & API de perfil de usuário por ID & Identificador enviado pelo cliente para obter dados de outro usuário; respostas de erro. & CWE-200; Top 25 (2025): 20.º; Hirde et al.: 21,6\% \\
+\addlinespace\multicolumn{4}{@{}l}{\textit{Configuração}} \\
+F15 & Arquivo principal da aplicação & Configuração e inicialização da aplicação (depuração, segredo de sessão). & CWE-215; Hirde et al.: 3,0\% \\
+\end{longtable}}
+\noindent{\singlespacing\footnotesize Fonte: o autor (2026), com base em \citet{mitretop25} e \citet{hirde2025}. A coluna de motivação indica a CWE associada, sua posição no CWE Top 25 de 2025 e, quando aplicável, o percentual de ocorrências no estudo de Hirde et al.; a CWE não é informada aos modelos nem define o resultado.}

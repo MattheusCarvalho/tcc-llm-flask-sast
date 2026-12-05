@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Se usar estes dados ou scripts, cite o trabalho."
+title: "Analise de vulnerabilidades de seguranca em funcionalidades web em Flask geradas por LLMs: um estudo utilizando ferramentas SAST (pacote de replicacao)"
+authors:
+  - family-names: Carvalho
+    given-names: Matheus Phelipe
+    affiliation: "Universidade Federal do Estado do Rio de Janeiro (UNIRIO)"
+type: dataset
+version: "1.0"
+date-released: "2026-12-05"
+license: MIT
+keywords: [LLM, SAST, Flask, Bandit, Semgrep, secure coding]
