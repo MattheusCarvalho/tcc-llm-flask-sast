@@ -40,5 +40,5 @@ Bandit e Semgrep. Nenhum codigo gerado e executado.
 Veja `docs/R6_congelamento.md`. O script se recusa a rodar se `prompts.json` difere do lock.
 
 ## Status e licenca
-Repositorio privado ate a defesa; depois, publico com DOI (Zenodo). Codigo: MIT. Dados: CC-BY-4.0 (a confirmar). Ver `LICENSE` e `CITATION.cff`.
+Repositorio privado ate a defesa; depois, publico com DOI (Zenodo). Codigo: MIT (`LICENSE`). Dados, resultados e documentacao: CC BY 4.0 (`LICENSE-DADOS.md`). Ver tambem `CITATION.cff`.
 O texto do checklist OWASP SCP citado nos prompts esta sob CC BY-SA (OWASP).

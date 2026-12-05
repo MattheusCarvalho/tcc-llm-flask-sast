@@ -9,4 +9,5 @@ type: dataset
 version: "1.0"
 date-released: "2026-12-05"
 license: MIT
+# Dados e documentacao: CC-BY-4.0 (ver LICENSE-DADOS.md)
 keywords: [LLM, SAST, Flask, Bandit, Semgrep, secure coding]

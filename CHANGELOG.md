@@ -11,3 +11,6 @@ Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e
 
 ## [1.1.1] - 2026-12-05
 - Monografia: declaracao de uso de IA (secao 4.12 e declaracao final); removida a secao sobre acesso pago ao Gemini. Prompts e lock inalterados.
+
+## [1.1.2] - 2026-12-05
+- Licencas definidas: MIT (codigo) e CC BY 4.0 (dados e documentacao), em `LICENSE` e `LICENSE-DADOS.md`.
