@@ -26,3 +26,6 @@ Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e
 - scripts/analise.py: adicionadas as sensibilidades S2 (T1 e T2 sem ocorrencias de severidade harmonizada LOW) e T2 sem truncadas; rotulos dos graficos como Nivel 0/1/2. A sensibilidade sem confianca LOW nao foi implementada (decisao pendente do autor).
 - Nomes dos niveis removidos da monografia, README e graficos (apenas Nivel 0, 1 e 2). `prompts/prompts.json` nao foi alterado (hash inalterado).
 - Monografia: frase sobre analise restrita a arquivos .py (secao 4.5) e definicao operacional das sensibilidades (secoes 4.8 e 4.9).
+
+## [1.3.1] - 2026-12-05
+- Monografia, Apendice A: incluido o prompt N1 completo de cada funcionalidade. Scripts e prompts inalterados.
