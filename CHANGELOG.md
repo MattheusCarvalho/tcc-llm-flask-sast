@@ -8,3 +8,6 @@ Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e
 
 ## [1.1] - 2026-12-05
 - Adicionado `monografia/` (fonte LaTeX). Prompts, lock e script de verificacao (R6) inalterados: o hash `aa67df91...5647fef` continua valido.
+
+## [1.1.1] - 2026-12-05
+- Monografia: declaracao de uso de IA (secao 4.12 e declaracao final); removida a secao sobre acesso pago ao Gemini. Prompts e lock inalterados.

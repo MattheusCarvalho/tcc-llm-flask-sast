@@ -664,10 +664,6 @@ O esforço de raciocínio foi ajustado ao máximo de cada modelo, pois é a conf
 
 O limite de tokens de saída é o mesmo nos dois: 65.536. Esse valor é o limite de um segmento de geração do Hydrogen \citep{googlehydrogen}. Nos dois provedores, o raciocínio conta no limite de saída: no Claude, o \texttt{max\_tokens} limita a saída total, raciocínio mais texto \citep{anthropiceffort}; no Gemini, o limite de saída inclui o raciocínio e, se for atingido durante o raciocínio, a resposta é interrompida e o consumo é cobrado \citep{googlethinking}. Por isso, respostas truncadas são marcadas e reportadas (Seção~\ref{subsec:geracao}). Não há \textit{prompt} de sistema nem ferramentas, e cada chamada usa um contexto novo. Os parâmetros \texttt{temperature}, \texttt{top\_p} e \texttt{top\_k} não são configurados, e essa ausência de controle de aleatoriedade é uma limitação (Seção~\ref{subsec:validade}). A chamada usa \textit{streaming}, o que é necessário para saídas longas. Os parâmetros efetivamente enviados são gravados em cada registro.
 
-\subsubsection{Acesso Pago ao Gemini}
-
-O acesso ao Gemini é feito em camada paga, com faturamento por pré-pagamento. Segundo a documentação, vincular uma conta de faturamento e pré-pagar dá acesso a limites maiores e faz com que prompts e respostas não sejam usados para melhorar produtos do Google \citep{googlebilling,googleterms}. A camada inicial tem teto de faturamento de US\$ 250 e limite de gasto de US\$ 10 a cada 10 minutos \citep{googlebilling,googlerates}; a execução prevista cabe nesses limites, e a camada paga permite concluí-la em um dia. O custo real é medido em duas chamadas de teste (uma por API) antes da execução completa; os preços da Tabela~\ref{tab:modelos} são usados apenas para essa estimativa.
-
 \subsection{Geração do Corpus de Código}
 \label{subsec:geracao}
 
@@ -797,14 +793,38 @@ O repositório de replicação reúne os \textit{scripts} (execução, consolida
     \item \textbf{Temperatura e aleatoriedade.} \texttt{temperature}, \texttt{top\_p} e \texttt{top\_k} não são configurados, e os provedores podem tratá-los de forma distinta.
     \item \textbf{Equivalência dos modelos e esforço.} A equivalência vem de um índice geral (literatura cinzenta) que não mede segurança de código, e só vale nos esforços máximos; os níveis de esforço têm calibrações diferentes entre provedores (Seção~\ref{subsec:modelos}).
     \item \textbf{Versões dos modelos.} Os modelos são atualizados ao longo do tempo, e o comportamento pode mudar sem aviso. Registram-se o identificador devolvido pela API e a data de cada chamada.
-    \item \textbf{Assistente de escrita.} O texto e os \textit{scripts} deste trabalho foram preparados com apoio de um LLM, um dos modelos da mesma família avaliada. A mitigação é que toda conta, contagem e teste saem de \textit{scripts} determinísticos a partir de dados registrados, e que o código gerado não é executado.
+    \item \textbf{Assistente de IA da mesma família de um dos modelos avaliados.} O apoio de IA usado neste trabalho (Seção~\ref{subsec:usoia}) é um modelo da família Claude, a mesma de um dos dois LLMs avaliados. O assistente não gerou nenhum código do corpus; a mitigação é que toda contagem, estatística e tabela sai de \textit{scripts} determinísticos a partir de dados registrados, que o código gerado não é executado e que os \textit{scripts} e os registros são públicos para auditoria.
     \item \textbf{Escopo.} Os resultados se restringem a Python/Flask, a prompts em inglês, a dois LLMs, a 15 funcionalidades e à análise estática, e não se estendem a outros \textit{frameworks}, a fluxos agênticos nem à exploração dinâmica.
     \item \textbf{Viés do avaliador.} A verificação manual é feita pelo autor; mitiga-se ocultando LLM e nível por códigos neutros.
 \end{itemize}
 
+\subsection{Uso de Inteligência Artificial no Desenvolvimento do Trabalho}
+\label{subsec:usoia}
+
+Este trabalho estuda o código gerado por LLMs e, ao mesmo tempo, empregou um assistente de IA generativa, o Claude (Anthropic), como ferramenta de apoio. Para que o leitor possa avaliar essa participação, o uso é declarado aqui, com a divisão de responsabilidades.
+
+O assistente foi usado para três finalidades:
+\begin{enumerate}
+    \item implementar os \textit{scripts} de automação do experimento: chamada às APIs dos dois LLMs, coleta e extração do código gerado, execução do Bandit e do Semgrep, consolidação dos resultados em arquivos CSV, geração do manifesto de execução e análise estatística;
+    \item organizar e documentar os artefatos no repositório de replicação (estrutura de pastas, documentação, dicionário de dados e registro de mudanças);
+    \item apoiar a redação, a formatação em \LaTeX{} e a conferência das referências deste texto.
+\end{enumerate}
+
+Cabem ao autor o problema de pesquisa, as questões e hipóteses, os critérios de escolha das funcionalidades, os níveis de instrução, os modelos, as métricas e os testes estatísticos, bem como a revisão e a aprovação de cada decisão registrada neste capítulo. A interpretação dos resultados e as conclusões também são de responsabilidade do autor.
+
+O assistente não produziu nenhum dado do estudo. O código analisado vem das APIs dos dois LLMs, a partir de \textit{prompts} congelados (Seção~\ref{subsec:congelamento}), e nenhum número, contagem ou valor estatístico foi digitado ou estimado por ele: todos saem dos \textit{scripts}, que executam as mesmas etapas para os dois LLMs. Como o código dos \textit{scripts} foi escrito com apoio de IA, ele é tratado como qualquer software não confiável até ser verificado, e sua correção é conferida por meios independentes do assistente:
+\begin{itemize}
+    \item o \textit{script} se recusa a executar se o arquivo de \textit{prompts} diferir do resumo SHA-256 registrado, e esse bloqueio foi testado alterando um caractere do arquivo;
+    \item o \textit{pipeline} completo, da geração à análise, foi executado em modo simulado, sem chamadas reais às APIs, antes da execução oficial;
+    \item as versões das ferramentas são fixadas e registradas no manifesto de execução;
+    \item os \textit{scripts}, os registros de cada chamada (texto enviado e recebido, com resumo SHA-256), as saídas brutas das ferramentas e os arquivos consolidados ficam no repositório, o que permite a auditoria e a replicação independente.
+\end{itemize}
+
+O assistente pertence à mesma família de um dos modelos avaliados, o que é registrado como ameaça à validade (Seção~\ref{subsec:validade}).
+
 \subsection{Considerações Finais do Capítulo}
 
-Este capítulo definiu as funcionalidades, os níveis de instrução e sua fundamentação, o congelamento dos prompts, a escolha e a configuração dos modelos, a geração e o \textit{pipeline} SAST, o tratamento dos campos das ferramentas e a análise estatística, além das ameaças à validade. O capítulo seguinte apresenta os resultados.
+Este capítulo definiu as funcionalidades, os níveis de instrução e sua fundamentação, o congelamento dos prompts, a escolha e a configuração dos modelos, a geração e o \textit{pipeline} SAST, o tratamento dos campos das ferramentas e a análise estatística, as ameaças à validade e a declaração de uso de inteligência artificial. O capítulo seguinte apresenta os resultados.
 
 \clearpage
 \section{Resultados}
@@ -892,6 +912,12 @@ Independentemente dos resultados, identificam-se as seguintes direções:
     \item normalizar severidades por uma métrica independente das ferramentas, como o CVSS.
 \end{itemize}
 
+
+\clearpage
+\section*{Declaração sobre o Uso de Inteligência Artificial}
+\addcontentsline{toc}{section}{Declaração sobre o Uso de Inteligência Artificial}
+
+O autor declara que utilizou o assistente de IA generativa Claude (Anthropic) como apoio à implementação dos \textit{scripts} de coleta, análise e consolidação dos dados, à organização e publicação dos artefatos no repositório de replicação e à redação e formatação deste texto. As decisões de pesquisa, a revisão do material produzido e a responsabilidade pelo conteúdo são do autor. A descrição completa do uso, das salvaguardas adotadas e da ameaça à validade correspondente está na Seção~\ref{subsec:usoia}.
 
 \end{justify}
 
