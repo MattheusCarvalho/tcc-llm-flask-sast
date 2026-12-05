@@ -6,7 +6,9 @@ Testes (decididos antes da execucao):
   T1  Friedman por LLM (3 niveis pareados por funcionalidade, n=15) + Wilcoxon pareado entre pares de niveis, ajuste de Holm (3 comparacoes)
   T2  Wilcoxon pareado entre os dois LLMs em cada nivel, ajuste de Holm (3 comparacoes)
   Efeito: A12 de Vargha e Delaney. Descritivo, sem teste: binario (>=1 ocorrencia), por CWE, por funcionalidade, interacao.
-Metrica primaria: ocorrencias_distintas (pares arquivo-linha) por amostra. Sensibilidade: densidade por 100 linhas; sem truncadas; severidade.
+Metrica primaria: ocorrencias_distintas (pares arquivo-linha) por amostra.
+Sensibilidades (T1 e T2): (i) densidade por 100 linhas; (ii) sem amostras truncadas; (iii) S2: ocorrencias distintas cuja severidade
+harmonizada nao e apenas LOW (linha so sai se todos os seus registros forem LOW; valores sem correspondencia sao mantidos).
 """
 import argparse, itertools, json, warnings
 from pathlib import Path
@@ -65,6 +67,15 @@ def t2(am, valor):
                            p_bruto=r[1], p_holm=p, A12=a12(a, b), mediana_a=float(np.median(a)), mediana_b=float(np.median(b))))
     return pd.DataFrame(linhas)
 
+def contagem_s2(oc, ids):
+    """S2: por amostra, ocorrencias distintas (arquivo:linha) que nao tem TODOS os registros com severidade harmonizada LOW."""
+    if not len(oc): return pd.Series(0, index=ids)
+    m = oc[oc["conta_nas_metricas"] == "sim"]
+    if not len(m): return pd.Series(0, index=ids)
+    por_linha = m.groupby(["amostra_id", "chave_distinta"])["severidade_harmonizada"].apply(lambda s: not (s == "LOW").all())
+    cont = por_linha.groupby(level=0).sum().astype(int)
+    return ids.map(cont).fillna(0).astype(int)
+
 def descritivo(am, oc):
     d = {}
     d["por_llm_nivel"] = am.groupby(["llm", "nivel"]).agg(n=("amostra_id", "count"), total=("ocorrencias_distintas", "sum"), media=("ocorrencias_distintas", "mean"),
@@ -88,7 +99,7 @@ def graficos(am, saida):
     for i, llm in enumerate(sorted(am["llm"].unique())):
         s = r[r.llm == llm].set_index("nivel").reindex(NIVEIS)
         ax.bar(np.arange(3) + (i - 0.5) * larg, s["mean"], larg, yerr=s["std"] / np.sqrt(s["count"]), capsize=3, label=llm, color=cores.get(llm))
-    ax.set_xticks(range(3)); ax.set_xticklabels(["N0 (Base)", "N1 (Genérico)", "N2 (Específico)"]); ax.set_ylabel("Ocorrências distintas por amostra (média ± erro-padrão)")
+    ax.set_xticks(range(3)); ax.set_xticklabels(["Nível 0", "Nível 1", "Nível 2"]); ax.set_ylabel("Ocorrências distintas por amostra (média ± erro-padrão)")
     ax.legend(frameon=False); ax.spines[["top", "right"]].set_visible(False); fig.tight_layout(); fig.savefig(saida / "fig_media_por_nivel.png", dpi=200); plt.close(fig)
     h = am.pivot_table(index="funcionalidade", columns=["llm", "nivel"], values="ocorrencias_distintas", aggfunc="first")
     fig, ax = plt.subplots(figsize=(6.4, 5.2)); im = ax.imshow(h.values, aspect="auto", cmap="Blues")
@@ -109,6 +120,11 @@ def main():
     t2(am2.dropna(subset=["densidade_100_linhas"]), "densidade_100_linhas").to_csv(out / "sens_T2_densidade.csv", index=False)
     sem_trunc = am[am["truncada"].astype(str) != "True"]
     t1(sem_trunc, "ocorrencias_distintas").to_csv(out / "sens_T1_sem_truncadas.csv", index=False)
+    t2(sem_trunc, "ocorrencias_distintas").to_csv(out / "sens_T2_sem_truncadas.csv", index=False)
+    am_s2 = am.copy(); am_s2["ocorrencias_s2"] = contagem_s2(oc, am_s2["amostra_id"]).values
+    am_s2[["amostra_id", "llm", "funcionalidade", "nivel", "ocorrencias_distintas", "ocorrencias_s2"]].to_csv(out / "sens_S2_contagem_por_amostra.csv", index=False)
+    t1(am_s2, "ocorrencias_s2").to_csv(out / "sens_T1_severidade_S2.csv", index=False)
+    t2(am_s2, "ocorrencias_s2").to_csv(out / "sens_T2_severidade_S2.csv", index=False)
     for nome, df in descritivo(am, oc).items(): df.to_csv(out / f"desc_{nome}.csv", index=False)
     graficos(am, out); print("Analise concluida em", out)
 

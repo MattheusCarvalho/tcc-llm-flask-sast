@@ -345,7 +345,7 @@ def fase_consolidar(raiz):
     linhas, aux = [], []
     for i, o in enumerate(occ, 1):
         am = o["arquivo"].split(os.sep)[0].split("/")[0]; r = ciclo.get(am, {})
-        cats = sorted({owasp.get(c, "Nao mapeada") for c in o["cwes"]}) or ["Nao mapeada"]
+        cats = [owasp.get(o["cwes"][0], "Nao mapeada")] if o["cwes"] else ["Nao mapeada"]  # categoria da CWE principal (1a CWE); a tabela por par ocorrencia-CWE traz todas
         sev_h = SEM_MAP.get(o["severidade_original"], o["severidade_original"]) if o["ferramenta"] == "semgrep" else o["severidade_original"]
         conta = "sim" if (o["ferramenta"] == "bandit" or o["categoria_regra"] == "security") else "nao"
         oid = f"O{i:05d}"

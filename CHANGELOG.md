@@ -20,3 +20,9 @@ Todo ajuste nos prompts, no codigo ou nos dados fica registrado aqui, com data e
 
 ## [1.2.1] - 2026-12-05
 - Monografia (secao 4.5): documentados o registro imediato com fsync, a retomada, o tratamento de sem_resposta e truncada e a extracao em etapa separada. Scripts e prompts inalterados.
+
+## [1.3] - 2026-12-05
+- scripts/run_experiment.py: `owasp_2025` passa a vir da CWE principal (1a CWE), como descrito na monografia (secao 4.8); a tabela `ocorrencia_cwe.csv` continua trazendo a categoria de cada CWE.
+- scripts/analise.py: adicionadas as sensibilidades S2 (T1 e T2 sem ocorrencias de severidade harmonizada LOW) e T2 sem truncadas; rotulos dos graficos como Nivel 0/1/2. A sensibilidade sem confianca LOW nao foi implementada (decisao pendente do autor).
+- Nomes dos niveis removidos da monografia, README e graficos (apenas Nivel 0, 1 e 2). `prompts/prompts.json` nao foi alterado (hash inalterado).
+- Monografia: frase sobre analise restrita a arquivos .py (secao 4.5) e definicao operacional das sensibilidades (secoes 4.8 e 4.9).

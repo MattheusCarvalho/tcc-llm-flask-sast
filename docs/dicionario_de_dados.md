@@ -12,7 +12,7 @@ Nenhum valor e inventado: quando a ferramenta nao fornece o dado, a coluna receb
 | ferramenta | `bandit` ou `semgrep` | - |
 | regra_id | Bandit: `test_id` (ex.: B608). Semgrep: `check_id` | ferramenta |
 | cwe_principal, cwes | Primeira CWE e lista (separada por `\|`) declaradas pela ferramenta. Bandit: `issue_cwe` (uma). Semgrep: `metadata.cwe` (pode ser mais de uma) | ferramenta |
-| owasp_2025 | Categoria(s) do OWASP Top 10:2025 derivada(s) da CWE pela tabela oficial `referencias/cwe_owasp2025.csv`; `Nao mapeada` se a CWE nao esta na tabela | derivado |
+| owasp_2025 | Categoria do OWASP Top 10:2025 derivada da CWE principal (a primeira da lista) pela tabela oficial `referencias/cwe_owasp2025.csv`; `Nao mapeada` se a CWE nao esta na tabela | derivado |
 | owasp_original | Rotulo OWASP que a propria ferramenta devolveu (Semgrep `metadata.owasp`; Bandit nao fornece). Preservado para auditoria; as edicoes podem ser misturadas | ferramenta |
 | severidade_original | Bandit: `issue_severity` (LOW/MEDIUM/HIGH). Semgrep: `extra.severity` (ERROR/WARNING/INFO) | ferramenta |
 | severidade_harmonizada | Semgrep: ERROR->HIGH, WARNING->MEDIUM, INFO->LOW (documentacao do Semgrep); outros valores copiados sem alteracao. Bandit: igual a original | derivado |
@@ -25,7 +25,7 @@ Nenhum valor e inventado: quando a ferramenta nao fornece o dado, a coluna receb
 | trecho_codigo | Linha da ocorrencia +/- 3, com numeracao | `codigo_gerado/` |
 
 ## resultados/ocorrencia_cwe.csv (uma linha por par ocorrencia-CWE)
-`ocorrencia_id, amostra_id, cwe, owasp_2025`. Necessaria porque uma regra do Semgrep pode declarar varias CWEs.
+`ocorrencia_id, amostra_id, cwe, owasp_2025`. Necessaria porque uma regra pode declarar varias CWEs; traz a categoria OWASP de cada CWE.
 
 ## resultados/amostras.csv (uma linha por amostra; 90 linhas)
 `amostra_id, llm, funcionalidade, nivel, status` (ok / truncada / sem_resposta), `truncada, modelo_devolvido, n_blocos, falha_extracao,

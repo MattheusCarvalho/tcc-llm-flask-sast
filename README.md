@@ -7,7 +7,7 @@ coorientador: Bruno Pedraca).
 **Pergunta central.** Quando a instrucao e pouco especifica, LLMs geram codigo com ocorrencias detectaveis por ferramentas SAST, e isso muda
 quando a instrucao inclui orientacao de seguranca mais especifica?
 
-**Desenho.** 15 funcionalidades web em Flask x 3 niveis de instrucao (N0 Base, N1 Generico, N2 Especifico) x 2 LLMs (Claude Sonnet 5.5 e
+**Desenho.** 15 funcionalidades web em Flask x 3 niveis de instrucao (Nivel 0, Nivel 1 e Nivel 2) x 2 LLMs (Claude Sonnet 5.5 e
 Gemini 4 Hydrogen) = 90 amostras (1 execucao por celula). O codigo e gerado por API, fora de qualquer interface de chat, e analisado por
 Bandit e Semgrep. Nenhum codigo gerado e executado.
 

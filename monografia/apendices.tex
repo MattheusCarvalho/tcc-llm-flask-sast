@@ -230,7 +230,7 @@ Colunas de \texttt{ocorrencias.csv}. Quando a ferramenta não fornece o dado, a 
 \texttt{ferramenta} & Bandit ou Semgrep & -- & -- \\
 \texttt{regra\_id} & Teste ou regra que disparou & \texttt{test\_id} / \texttt{check\_id} & Auditoria por regra \\
 \texttt{cwe\_principal, cwes} & Primeira CWE e lista (separada por \texttt{|}) & \texttt{issue\_cwe} / \texttt{metadata.cwe} & Rótulo de cada ferramenta, sem reconciliar \\
-\texttt{owasp\_2025} & Categoria do OWASP Top 10:2025 derivada da CWE & Tabela oficial \citep{owasptop10cat} & Descritivo; \textit{Não mapeada} se ausente \\
+\texttt{owasp\_2025} & Categoria do OWASP Top 10:2025 derivada da CWE principal (a primeira da lista) & Tabela oficial \citep{owasptop10cat} & Descritivo; \textit{Não mapeada} se ausente \\
 \texttt{owasp\_original} & Rótulo OWASP devolvido pela ferramenta & Semgrep \texttt{metadata.owasp}; Bandit \texttt{N/A} & Só auditoria \\
 \texttt{severidade\_original} & Severidade da ferramenta & \texttt{issue\_severity} / \texttt{extra.severity} & Preservada \\
 \texttt{severidade\_harmonizada} & Escala comum (Tabela~\ref{tab:sev}) & Derivada & Só na análise S2 \\
